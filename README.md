@@ -18,7 +18,11 @@ ShrekBytes, which does the groundwork of rendering a note through Obsidian and p
 
 ## Installing it
 
-The plugin is not in the community list. Build it and copy three files into a vault:
+MD2PDF is in Obsidian's [community directory](https://community.obsidian.md/plugins/md-pdf). In
+Obsidian, open Settings, then Community plugins, Browse, search for MD2PDF, install it and turn it
+on. Its id is `md-pdf`.
+
+To run a build of your own instead, from this repository into a vault:
 
 ```bash
 npm install
@@ -26,9 +30,8 @@ npm run build
 MD2PDF_PLUGIN_DIR=<vault>/.obsidian/plugins/md-pdf npm run deploy
 ```
 
-Then turn on Community plugins in Obsidian and enable MD2PDF, whose id is `md-pdf`. `npm run deploy` copies `main.js`,
-`manifest.json` and `styles.css` and leaves a vault's own `data.json` alone, so settings survive an
-update.
+`npm run deploy` copies `main.js`, `manifest.json` and `styles.css` and leaves a vault's own
+`data.json` alone, so settings survive an update.
 
 ## Using it
 

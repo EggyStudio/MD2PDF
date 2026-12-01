@@ -5,6 +5,10 @@ repository keeps under `.github/assets/readings` as WebP files named by their da
 in that folder's `captions.md`. The days before this repository existed are the fork's own history
 under its first name.
 
+## 2026-12-02
+
+MD2PDF is listed in Obsidian's community directory, under the id `md-pdf`.
+
 ## 2026-12-01
 
 Version 1.0.5 answers the directory's review. A picture's width goes through Obsidian's own helper
