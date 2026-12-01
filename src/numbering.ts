@@ -288,7 +288,7 @@ export function numberHeadings(headings: HTMLElement[], o: NumberHeadingsOptions
         if (rest !== t.data && (rest.trim() || (h.textContent ?? "").trim() !== t.data.trim())) t.data = rest;
       }
     }
-    const span = h.ownerDocument.createElement("span");
+    const span = h.ownerDocument.createSpan();
     span.className = "md2pdf-heading-num";
     span.textContent = label;
     h.insertBefore(h.ownerDocument.createTextNode(" "), h.firstChild);

@@ -111,7 +111,7 @@ export function groupFigures(root: HTMLElement, o: FigureOptions): number {
       if (next && matches(next, o.notePattern)) end = i + 1;
 
       if (end > start) {
-        const wrap = doc.createElement("div");
+        const wrap = doc.createDiv();
         wrap.className = `${FIGURE_CLASS} ${KEEP_CLASS}`;
         root.insertBefore(wrap, children[start]);
         for (let k = start; k <= end; k++) {

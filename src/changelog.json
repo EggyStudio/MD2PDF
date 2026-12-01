@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.0.4",
+    "date": "2026-12-01",
+    "changes": [
+      "A picture's width is set through Obsidian's own helper rather than written into the element.",
+      "The interface language comes from Obsidian rather than from the browser's storage.",
+      "Elements are built with Obsidian's helpers, and the release carries provenance for its files."
+    ]
+  },
+  {
     "version": "1.0.3",
     "date": "2026-12-01",
     "changes": [

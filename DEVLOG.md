@@ -7,6 +7,12 @@ under its first name.
 
 ## 2026-12-01
 
+Version 1.0.4 answers the directory's review. A picture's width goes through Obsidian's own helper
+rather than into the element's style, the interface language comes from Obsidian rather than the
+browser's storage, elements are built with Obsidian's helpers, the manifest points at the account
+instead of this repository, and a release attests where its files were built. The name stays in
+capitals, which the review notes and which is what it is called.
+
 Version 1.0.3 carries the id `md-pdf`.
 
 Version 1.0.2 carried the id `mdpdf`, the directory holding an entry for `md-to-pdf` already, which belongs to another plugin.

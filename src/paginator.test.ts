@@ -10,6 +10,22 @@ import { describe, expect, it } from "vitest";
 import { buildPageLayouts, PageGeometry, splitListElement, splitTableElement } from "./paginator";
 import { DEFAULT_SETTINGS } from "./settings";
 
+// Obsidian extends Document with its element helpers; happy-dom has the plain
+// DOM, so the few the code under test calls are added here.
+const doc = Object.getPrototypeOf(document) as unknown as {
+  createEl(tag: string, o?: { cls?: string; text?: string }): HTMLElement;
+  createDiv(o?: { cls?: string; text?: string }): HTMLElement;
+  createSpan(o?: { cls?: string; text?: string }): HTMLElement;
+};
+doc.createEl = function (this: Document, tag, o) {
+  const el = this.createElement(tag);
+  if (o?.cls) el.className = o.cls;
+  if (o?.text) el.textContent = o.text;
+  return el;
+};
+doc.createDiv = function (this: Document, o) { return doc.createEl.call(this, "div", o); };
+doc.createSpan = function (this: Document, o) { return doc.createEl.call(this, "span", o); };
+
 // The inline splitter walks text nodes through Obsidian's activeDocument global,
 // and the table splitter builds a <tbody> through createEl. The real app provides
 // both; point them at the test document.

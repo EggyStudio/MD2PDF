@@ -4,7 +4,7 @@
 // settings object, and hands off to PDFExportModal (export-modal.ts) and
 // PDFExportSettingTab (settings-tab.ts) for everything UI-related.
 
-import { App, Menu, Modal, normalizePath, Notice, Plugin, Setting, TFile, TFolder } from "obsidian";
+import { App, Menu, Modal, Notice, Plugin, Setting, TFile, TFolder, getLanguage, normalizePath } from "obsidian";
 import {
   DocStyle, PDFExportSettings, PRESETS, DEFAULT_SETTINGS, extractDocStyle, PRESET_COLOR_KEYS, CALLOUT_COLOR_KEYS,
 } from "./settings";
@@ -15,7 +15,7 @@ import { pendingRelease, releaseHistory } from "./changelog";
 import { ReleaseNotesModal } from "./changelog-modal";
 import { BUILTIN_COVERS, CoverTemplateRef, builtinTemplateRefs, templateHelp } from "./cover";
 import { removeTypedHeadingNumbers } from "./numbering";
-import { Lang, Strings, appLanguage, resolveLang, strings } from "./i18n";
+import { Lang, Strings, resolveLang, strings } from "./i18n";
 import { fromAutoHeadingNumbers, fromAutomaticToc } from "./legacy";
 import { liveTocProcessor } from "./live-toc";
 import { ReadingViewNumbers, editorNumbering, refreshEditors } from "./live-numbering";
@@ -39,7 +39,7 @@ export default class MarkdownPDFPlugin extends Plugin {
 
   /** The language the panel and the exported document speak. */
   get lang(): Lang {
-    return resolveLang(this.settings.language, appLanguage());
+    return resolveLang(this.settings.language, getLanguage());
   }
 
   /** The strings of that language. */
@@ -444,7 +444,7 @@ class ConfirmModal extends Modal {
     this.contentEl.createEl("p", { text: this.message });
     new Setting(this.contentEl)
       .addButton((b) => b.setButtonText("Cancel").onClick(() => this.close()))
-      .addButton((b) => b.setButtonText("Remove").setWarning().onClick(() => {
+      .addButton((b) => b.setButtonText("Remove").setDestructive().onClick(() => {
         this.close();
         void this.onConfirm();
       }));

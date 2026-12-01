@@ -73,6 +73,11 @@ export const MarkdownRenderer = {
   },
 };
 
+/** The app's interface language. English in a test, which needs no other. */
+export function getLanguage(): string {
+  return "en";
+}
+
 export function finishRenderMath(): never {
   throw new Error("finishRenderMath is not available in tests");
 }

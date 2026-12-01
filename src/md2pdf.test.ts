@@ -11,6 +11,23 @@ import {
 } from "./paginator";
 import { compilePattern, groupFigures, isEmphasisOnly, isMediaBlock } from "./figures";
 import { strings } from "./i18n";
+
+// Obsidian extends Document with its element helpers; happy-dom has the plain
+// DOM, so the few the code under test calls are added here.
+const doc = Object.getPrototypeOf(document) as unknown as {
+  createEl(tag: string, o?: { cls?: string; text?: string }): HTMLElement;
+  createDiv(o?: { cls?: string; text?: string }): HTMLElement;
+  createSpan(o?: { cls?: string; text?: string }): HTMLElement;
+};
+doc.createEl = function (this: Document, tag, o) {
+  const el = this.createElement(tag);
+  if (o?.cls) el.className = o.cls;
+  if (o?.text) el.textContent = o.text;
+  return el;
+};
+doc.createDiv = function (this: Document, o) { return doc.createEl.call(this, "div", o); };
+doc.createSpan = function (this: Document, o) { return doc.createEl.call(this, "span", o); };
+
 import { formatDefaults } from "./cover";
 import { otherLines } from "./cover-fields-modal";
 import {

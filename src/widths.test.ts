@@ -3,6 +3,13 @@
 import { describe, expect, it } from "vitest";
 import { FULL_WIDTH_CLASS, applyRelativeImageWidths, columnShare } from "./widths";
 
+// Obsidian installs setCssStyles on the DOM prototypes; happy-dom does not.
+(HTMLElement.prototype as unknown as {
+  setCssStyles(this: HTMLElement, styles: Partial<CSSStyleDeclaration>): void;
+}).setCssStyles = function (styles) {
+  Object.assign(this.style, styles);
+};
+
 /** Renders what Obsidian leaves behind for `![alt|n%](path)`: the suffix stays
  *  in the alt text, because only a plain number is read as a size. */
 function render(alt: string): HTMLImageElement {

@@ -280,7 +280,10 @@ export class PDFExportSettingTab extends PluginSettingTab {
         toggle("Number headings in the PDF", "headingNumbering",
           "Numbers are set at export only, the note stays as it is. Per note: frontmatter nummerierung: 1.1. / I.1 / gliederung / keine."),
         dropdown("Style", "headingNumberingStyle",
-          Object.fromEntries([...NUMBERING_PRESETS.map((p) => [p.pattern, p.label]), ["custom", "Custom pattern"]]),
+          Object.fromEntries<string>([
+            ...NUMBERING_PRESETS.map((p): [string, string] => [p.pattern, p.label]),
+            ["custom", "Custom pattern"],
+          ]),
           { visible: () => s.headingNumbering }),
         text("Custom pattern", "headingNumberingCustom", {
           desc: "Chained: one sign per level from 1 a A i I, separated by dots, e.g. \"I.A.1.\" (final dot = dot after the number). Outline: tokens separated by spaces, each level shows only its own number, e.g. \"A. I. 1. a) aa)\".",
@@ -354,7 +357,10 @@ export class PDFExportSettingTab extends PluginSettingTab {
           desc: "Used when the note's frontmatter has no deckblatt: (or cover:) entry. \"deckblatt: keins\" turns it off for one note.",
           control: {
             type: "dropdown", key: "coverTemplate",
-            options: Object.fromEntries([["", "None"], ...this.plugin.listCoverTemplates().map((t) => [t.id, t.name])]),
+            options: Object.fromEntries<string>([
+              ["", "None"] as [string, string],
+              ...this.plugin.listCoverTemplates().map((ref): [string, string] => [ref.id, ref.name]),
+            ]),
           },
         },
         text("Template folder", "coverTemplateFolder", {

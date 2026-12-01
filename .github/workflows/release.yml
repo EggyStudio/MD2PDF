@@ -9,6 +9,9 @@ on:
 
 permissions:
   contents: write
+  # For the attestations that let a reader check where the files were built.
+  id-token: write
+  attestations: write
 
 jobs:
   release:
@@ -37,6 +40,13 @@ jobs:
             echo "Tag $GITHUB_REF_NAME and manifest version $manifest disagree" >&2
             exit 1
           fi
+
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
 
       - uses: softprops/action-gh-release@v2
         with:

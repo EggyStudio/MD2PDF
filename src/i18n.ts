@@ -296,9 +296,8 @@ export function langOf(tag: string | null | undefined): Lang | null {
 }
 
 /**
- * The language to speak. `auto` asks Obsidian, which keeps the interface
- * language in local storage under `language`, and falls back to the browser's
- * and then to English.
+ * The language to speak. Under `auto` it is the one the app is set to, which
+ * the caller reads from Obsidian, and English where that is neither of the two.
  */
 export function resolveLang(setting: LangSetting, appLang?: string | null): Lang {
   if (setting !== "auto") return setting;
@@ -308,13 +307,4 @@ export function resolveLang(setting: LangSetting, appLang?: string | null): Lang
 /** The strings of a language. */
 export function strings(lang: Lang): Strings {
   return TABLE[lang];
-}
-
-/** What the running app has set as its language, read where that is possible. */
-export function appLanguage(): string | null {
-  try {
-    return window.localStorage.getItem("language") ?? window.navigator.language ?? null;
-  } catch {
-    return null;
-  }
 }

@@ -191,37 +191,37 @@ export function collectTocEntries(
 export function buildTocNodes(doc: Document, entries: TocEntry[], o: TocOptions): HTMLElement[] {
   const nodes: HTMLElement[] = [];
   if (o.title.trim()) {
-    const title = doc.createElement("h2");
+    const title = doc.createEl("h2");
     title.className = "md2pdf-toc-title";
     title.setAttribute("data-md2pdf-skip", "");
     title.textContent = o.title.trim();
     nodes.push(title);
   }
-  const list = doc.createElement("ul");
+  const list = doc.createEl("ul");
   list.className = `md2pdf-toc md2pdf-toc-${o.leaders}`;
   const base = entries.reduce((m, e) => Math.min(m, e.level), 6);
   for (const e of entries) {
     const depth = e.level - base;
-    const li = doc.createElement("li");
+    const li = doc.createEl("li");
     li.className = `md2pdf-toc-item md2pdf-toc-d${depth}`;
     li.style.setProperty("--md2pdf-toc-depth", String(depth));
-    const a = doc.createElement("a");
+    const a = doc.createEl("a");
     a.className = "md2pdf-toc-entry";
     a.setAttribute("href", `#${e.id}`);
     if (e.number) {
-      const num = doc.createElement("span");
+      const num = doc.createSpan();
       num.className = "md2pdf-toc-num";
       num.textContent = e.number;
       a.appendChild(num);
     }
-    const t = doc.createElement("span");
+    const t = doc.createSpan();
     t.className = "md2pdf-toc-text";
     t.textContent = e.title;
     a.appendChild(t);
-    const leader = doc.createElement("span");
+    const leader = doc.createSpan();
     leader.className = "md2pdf-toc-leader";
     a.appendChild(leader);
-    const page = doc.createElement("span");
+    const page = doc.createSpan();
     page.className = "md2pdf-toc-page";
     page.setAttribute("data-md2pdf-target", e.id);
     page.textContent = PAGE_PLACEHOLDER;

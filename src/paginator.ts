@@ -90,14 +90,6 @@ function measureNodesHeight(nodes: HTMLElement[], measureEl: HTMLElement): numbe
   return measureEl.getBoundingClientRect().height;
 }
 
-function makeFitFn(
-  currentPage: HTMLElement[],
-  measureEl: HTMLElement,
-  contentHeightPx: number,
-): (node: HTMLElement) => boolean {
-  return (node: HTMLElement) =>
-    measureNodesHeight([...currentPage, node], measureEl) <= contentHeightPx - HEIGHT_EPS;
-}
 
 // Inline (text) splitter
 
@@ -978,7 +970,7 @@ export function assembleColumnPages(
   const doc = activeDocument;
   const pages: HTMLElement[][] = [];
   for (let i = 0; i < buckets.length; i += columns) {
-    const grid = doc.createElement("div");
+    const grid = doc.createDiv();
     grid.className = rule ? "md2pdf-cols md2pdf-cols-rule" : "md2pdf-cols";
     grid.setCssStyles({
       display: "grid",
@@ -988,7 +980,7 @@ export function assembleColumnPages(
     });
     grid.style.setProperty("--md2pdf-col-gap", `${gapPx}px`);
     for (let c = 0; c < columns; c++) {
-      const col = doc.createElement("div");
+      const col = doc.createDiv();
       col.className = "md2pdf-col";
       for (const node of buckets[i + c] ?? []) col.appendChild(node);
       grid.appendChild(col);
@@ -1085,7 +1077,7 @@ export function paginateBanded(
     let nodes = item.nodes;
     while (nodes.length) {
       if (free <= minStrip) flush();
-      const wrap = inner.ownerDocument.createElement("div");
+      const wrap = inner.ownerDocument.createDiv();
       for (const node of nodes) wrap.appendChild(node);
 
       const copies = nodes.map((node) => node.cloneNode(true) as HTMLElement);
@@ -1141,7 +1133,7 @@ export function balanceRun(
     const height = Math.min(maxHeightPx, Math.ceil(even * (1 + 0.06 * step)));
     if (height <= last) continue;
     last = height;
-    const wrap = nodes[0].ownerDocument.createElement("div");
+    const wrap = nodes[0].ownerDocument.createDiv();
     for (const node of nodes) wrap.appendChild(node.cloneNode(true));
     const probe = paginateChildren(wrap, measureColumn, height, opts);
     if (!probe.overflowed && probe.pages.length <= columns) return probe.pages;
@@ -1170,7 +1162,7 @@ export function buildBandedPages(
         row.node.style.marginBottom = below;
         return row.node;
       }
-      const grid = doc.createElement("div");
+      const grid = doc.createDiv();
       grid.className = rule ? "md2pdf-cols md2pdf-cols-rule" : "md2pdf-cols";
       grid.setCssStyles({
         display: "grid",
@@ -1181,7 +1173,7 @@ export function buildBandedPages(
       grid.style.setProperty("--md2pdf-col-gap", `${gapPx}px`);
       grid.style.marginBottom = below;
       for (let c = 0; c < columns; c++) {
-        const col = doc.createElement("div");
+        const col = doc.createDiv();
         col.className = "md2pdf-col";
         for (const node of row.buckets[c] ?? []) col.appendChild(node);
         grid.appendChild(col);

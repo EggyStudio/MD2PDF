@@ -25,7 +25,7 @@ export function livePattern(host: LiveNumberingHost, file: TFile | null): string
   const s = host.settings;
   if (!s.liveNumbering || !file) return "";
   const fm = host.app.metadataCache.getFileCache(file)?.frontmatter ?? {};
-  return effectiveNumberingPattern(s, fm as Record<string, unknown>);
+  return effectiveNumberingPattern(s, fm);
 }
 
 /** Heading line → label for a file, from the metadata cache. */
@@ -112,7 +112,7 @@ class NumberWidget extends WidgetType {
   }
 
   toDOM(): HTMLElement {
-    const span = activeDocument.createElement("span");
+    const span = activeDocument.createSpan();
     span.className = "md2pdf-live-num";
     span.textContent = this.label;
     return span;

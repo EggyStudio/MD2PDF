@@ -46,8 +46,7 @@ export function applyRelativeImageWidths(root: HTMLElement, columns = 1): void {
     img.setAttribute("alt", alt.slice(0, m.index).trim());
     if (!Number.isFinite(pagePercent) || pagePercent <= 0) return;
 
-    img.style.width = `${columnShare(pagePercent, columns)}%`;
-    img.style.height = "auto";
+    img.setCssStyles({ width: `${columnShare(pagePercent, columns)}%`, height: "auto" });
     img.removeAttribute("width");
     img.removeAttribute("height");
     if (pagePercent >= 100) img.classList.add(FULL_WIDTH_CLASS);
