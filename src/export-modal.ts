@@ -37,6 +37,7 @@ import {
   coverChoiceFromFrontmatter, coverVariables, fillCoverTemplate, findTemplate, parseDefaults,
 } from "./cover";
 import { pdfFileName, resolveSaveLocation } from "./save-path";
+import { SLOT_CLASS, barInnerHTML, barSlots, slotRules } from "./header-footer";
 
 // Electron type shims
 // Minimal shims, just enough for the PDF export path below.
@@ -146,31 +147,17 @@ function buildFrameOverlayHTML(s: PDFExportSettings): string {
   return `<div style="position:absolute;top:${inset};left:${inset};right:${inset};bottom:${inset};pointer-events:none;box-sizing:border-box;border:${frameBorderCSS(s)};"></div>`;
 }
 
-/** Appends center-or-left/right span nodes into a header/footer container element. */
+/** Appends the left, middle and right slots of a header or footer bar to its
+ *  element in the preview. */
 function appendHFNodes(container: HTMLElement, center: string, left: string, right: string): void {
-  if (!center && !left && !right) return;
-  if (center) {
-    const span = createSpan();
-    span.className = "md2pdf-hf-center";
-    span.textContent = center;
-    container.appendChild(span);
-  } else {
-    const leftSpan = createSpan();
-    leftSpan.textContent = left;
-    container.appendChild(leftSpan);
-    const rightSpan = createSpan();
-    rightSpan.className = "md2pdf-hf-right";
-    rightSpan.textContent = right;
-    container.appendChild(rightSpan);
+  for (const slot of barSlots(left, center, right)) {
+    container.createSpan({ cls: SLOT_CLASS[slot.place], text: slot.text });
   }
 }
 
 /** Returns the inner HTML string for a header/footer bar (used in export HTML). */
 function buildHFInnerHTML(center: string, left: string, right: string): string {
-  if (!center && !left && !right) return "";
-  return center
-    ? `<span style="flex:1;text-align:center;">${escapeHTML(center)}</span>`
-    : `<span>${escapeHTML(left)}</span><span style="margin-left:auto;">${escapeHTML(right)}</span>`;
+  return barInnerHTML(left, center, right, escapeHTML);
 }
 
 // File resolver
@@ -954,8 +941,7 @@ export class PDFExportModal extends Modal {
         box-sizing: border-box;
       }
       *, *::before, *::after { box-sizing: border-box; }
-      .md2pdf-hf-center { flex: 1; text-align: center; }
-      .md2pdf-hf-right { margin-left: auto; }
+      ${slotRules()}
       ${docCSS}
     `;
     const pageSheet = new (activeWindow as unknown as typeof window).CSSStyleSheet();

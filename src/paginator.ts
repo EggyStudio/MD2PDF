@@ -1297,9 +1297,10 @@ export function buildPageLayouts(
         else if (s.footerTextAlignment === "left")   footerLeft   = s.footerText;
         else                                          footerRight  = s.footerText;
       }
-      // Place page number in its own zone; merge with a separator when both land in the same slot.
+      // Place page number in its own zone. When the text holds the same slot, an
+      // em space keeps the two apart (it does not collapse the way spaces do).
       if (s.showPageNumbers && numStr) {
-        const join = (existing: string) => existing ? existing + " · " + numStr : numStr;
+        const join = (existing: string) => existing ? existing + "\u2003" + numStr : numStr;
         if      (s.pageNumberPosition === "center") footerCenter = join(footerCenter);
         else if (s.pageNumberPosition === "left")   footerLeft   = join(footerLeft);
         else                                         footerRight  = join(footerRight);
