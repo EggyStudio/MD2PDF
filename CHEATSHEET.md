@@ -8,7 +8,7 @@ What each of them does is in the [README](README.md), and the example note under
 
 | Command | Does |
 |---|---|
-| MD2PDF: Open Panel | Opens the panel against the active note, or empty where there is none |
+| MD2PDF: Open panel | Opens the panel against the active note, or empty where there is none |
 | MD2PDF: Copy built-in cover templates into the vault | Writes the templates into the template folder so they can be edited |
 | MD2PDF: Remove typed heading numbers from current note | Strikes numbers typed into headings, which the export writes itself |
 | MD2PDF: Remove typed heading numbers from all notes | The same over every note in the vault |

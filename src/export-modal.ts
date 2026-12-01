@@ -326,7 +326,7 @@ export class PDFExportModal extends Modal {
    *  the page is set lives in the sidebar, where a control has room for a name. */
   private buildTopbar(topbar: HTMLElement) {
     const t = this.plugin.t;
-    this.noteTitleEl = topbar.createDiv({ cls: "md2pdf-topbar-title", text: "\u2014" });
+    this.noteTitleEl = topbar.createDiv({ cls: "md2pdf-topbar-title", text: t.noNote });
     const right = topbar.createDiv({ cls: "md2pdf-topbar-right" });
 
     this.pageCountEl = right.createSpan({ cls: "md2pdf-page-count", text: t.pages(0) });
@@ -887,13 +887,9 @@ export class PDFExportModal extends Modal {
   private reportOverflow(overflowed: boolean, pageCount: number): void {
     const t = this.plugin.t;
     const pages = t.pages(pageCount);
-    this.pageCountEl.textContent = overflowed ? `${pages} · ${t.contentCutOff}` : pages;
+    this.pageCountEl.textContent = overflowed ? `${pages}, ${t.contentCutOff}` : pages;
 
-    if (overflowed && !this.contentOverflowed) {
-      new Notice(
-        "MD2PDF PDF: some content is taller than one page and cannot be split, so it will be cut off. Try a smaller font, larger margins, or a shorter block.",
-      );
-    }
+    if (overflowed && !this.contentOverflowed) new Notice(t.contentTooTall);
     this.contentOverflowed = overflowed;
   }
 
@@ -965,7 +961,7 @@ export class PDFExportModal extends Modal {
 
       const wrap = this.previewEl.createDiv({ cls: "md2pdf-page-wrap" });
       wrap.setCssStyles({ width: `${scaledW}px`, height: `${scaledH}px` });
-      const kindLabel = layout.kind === "cover" ? ` · ${t.cover}` : layout.kind === "toc" ? ` · ${t.contents}` : "";
+      const kindLabel = layout.kind === "cover" ? ` (${t.cover})` : layout.kind === "toc" ? ` (${t.contents})` : "";
       wrap.createDiv({ cls: "md2pdf-page-label", text: `${t.page} ${layout.pageNum}/${layout.totalPages}${kindLabel}` });
       pageWraps.push(wrap);
 
@@ -1064,7 +1060,7 @@ export class PDFExportModal extends Modal {
         const targetId = decodeURIComponent((a.getAttribute("href") ?? "").slice(1));
         const wrapIdx  = idToWrapIndex.get(targetId);
         if (wrapIdx !== undefined) {
-          a.title = `Go to page ${wrapIdx + 1}`;
+          a.title = t.goToPage(wrapIdx + 1);
           a.addEventListener("click", (e) => {
             e.preventDefault();
             pageWraps[wrapIdx]?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1320,20 +1316,32 @@ ${pageHTMLParts.join("\n")}
     return adapter instanceof FileSystemAdapter ? adapter.getFullPath(vaultFolder) : null;
   }
 
+  /** Electron's bridge and the remote module, or null outside the desktop app.
+   *  Obsidian uses @electron/remote; the legacy `electron.remote` property is
+   *  undefined in the renderer process of modern Electron versions. */
+  private desktop(): { electron: ElectronBridge; remote: ElectronRemote } | null {
+    try {
+      const electron = window as unknown as ElectronBridge;
+      if (typeof electron.require !== "function") return null;
+      const remote = electron.require("@electron/remote") as ElectronRemote | null;
+      return remote?.dialog && remote.BrowserWindow ? { electron, remote } : null;
+    } catch {
+      return null;
+    }
+  }
+
   private async exportPDF() {
     const s = this.plugin.settings;
-    this.setExportBusy(this.plugin.t.exporting);
+    const t = this.plugin.t;
+    const desktop = this.desktop();
+    if (!desktop) { new Notice(t.desktopOnly); return; }
+    const { electron, remote } = desktop;
 
-    const built = await this.buildExportDocument();
-    if (!built) { this.setExportBusy(null); return; }
-    const { fullHTML, layouts } = built;
-
+    this.setExportBusy(t.exporting);
     try {
-      // Obsidian uses @electron/remote; the legacy `electron.remote` property is
-      // undefined in the renderer process of modern Electron versions.
-      const electron = window as unknown as ElectronBridge;
-      const remote = electron.require("@electron/remote") as ElectronRemote | null;
-      if (!remote?.dialog) throw new Error("no remote");
+      const built = await this.buildExportDocument();
+      if (!built) return;
+      const { fullHTML, layouts } = built;
 
       // Pre-filled: open on the note's own folder with its name as ".pdf", so the
       // user isn't re-picking the same folder every export. Both branches derive
@@ -1347,61 +1355,65 @@ ${pageHTMLParts.join("\n")}
       const fallbackName = pdfFileName(this.currentFile?.basename) ?? "export.pdf";
 
       const res = await remote.dialog.showSaveDialog({
-        title: "Save PDF",
+        title: t.saveDialogTitle,
         defaultPath: prefill ?? fallbackName,
         filters: [{ name: "PDF", extensions: ["pdf"] }],
       });
-      if (res.canceled || !res.filePath) {
-        this.setExportBusy(null);
-        return;
-      }
+      if (res.canceled || !res.filePath) return;
+      const filePath = res.filePath;
 
-      new Notice(this.plugin.t.generating);
+      new Notice(t.generating);
 
       let win: ElectronBrowserWindow, url: string;
       try {
         ({ win, url } = await this.loadExportWindow(remote, fullHTML));
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
-        new Notice(this.plugin.t.pageLoadFailed(msg));
-        this.setExportBusy(null);
+        new Notice(t.pageLoadFailed(errorText(err)));
         return;
       }
-      const cleanupWin = () => { URL.revokeObjectURL(url); win.close(); this.setExportBusy(null); };
 
+      let data: Uint8Array;
       try {
         // Custom sizes embed @page dimensions in the HTML; preferCSSPageSize lets
         // Electron honour that rule. Named sizes pass the size string directly.
         const isCustom = s.pageSize === "Custom";
         const hasMixedOrientations = layouts.some((l) => l.orientation && l.orientation !== s.orientation);
-        let data = await win.webContents.printToPDF({
+        data = await win.webContents.printToPDF({
           pageSize:          (isCustom || hasMixedOrientations) ? "A4" : s.pageSize,
           landscape:         !isCustom && !hasMixedOrientations && s.orientation === "landscape",
           preferCSSPageSize: isCustom || hasMixedOrientations,
           printBackground:   true,
           margins:           { marginType: "none" },
         });
-
-        // printToPDF produces a flat PDF with no outline; inject one via pdf-lib.
-        if (s.includeOutline) {
-          try {
-            data = await injectPDFOutline(data, extractOutlineEntries(layouts));
-          } catch (outlineErr) {
-            console.warn("[md2pdf] outline injection failed:", outlineErr);
-          }
-        }
-        electron.require("fs").writeFile(res.filePath, data, (err: Error | null) => {
-          if (err) new Notice("MD2PDF PDF: failed to save: " + err.message);
-          else     new Notice("✓ PDF saved, " + res.filePath);
-          cleanupWin();
-        });
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
-        new Notice("MD2PDF PDF: failed to render: " + msg);
-        cleanupWin();
+        new Notice(t.pdfFailed(errorText(err)));
+        return;
+      } finally {
+        URL.revokeObjectURL(url);
+        win.close();
       }
-    } catch {
-      new Notice("MD2PDF requires the Obsidian desktop app.");
+
+      // printToPDF produces a flat PDF with no outline; inject one via pdf-lib.
+      if (s.includeOutline) {
+        try {
+          data = await injectPDFOutline(data, extractOutlineEntries(layouts));
+        } catch (outlineErr) {
+          console.warn("[md2pdf] outline injection failed:", outlineErr);
+        }
+      }
+
+      try {
+        await new Promise<void>((resolve, reject) => {
+          electron.require("fs").writeFile(filePath, data, (err: Error | null) => err ? reject(err) : resolve());
+        });
+        new Notice(t.saved(filePath));
+      } catch (err: unknown) {
+        new Notice(t.saveFailed(errorText(err)));
+      }
+    } catch (err: unknown) {
+      console.error("[md2pdf] export error:", err);
+      new Notice(t.pdfFailed(errorText(err)));
+    } finally {
       this.setExportBusy(null);
     }
   }
@@ -1412,39 +1424,45 @@ ${pageHTMLParts.join("\n")}
    *  result goes straight from Electron to whatever printer or destination
    *  the user picked, not back to us. */
   private async printPDF() {
-    this.setExportBusy(this.plugin.t.preparingToPrint);
+    const t = this.plugin.t;
+    const desktop = this.desktop();
+    if (!desktop) { new Notice(t.desktopOnly); return; }
 
-    const built = await this.buildExportDocument();
-    if (!built) { this.setExportBusy(null); return; }
-    const { fullHTML } = built;
-
+    this.setExportBusy(t.preparingToPrint);
+    // The print callback ends the busy state once the dialog closes; every
+    // other way out of here ends it below.
+    let handedOff = false;
     try {
-      const electron = window as unknown as ElectronBridge;
-      const remote = electron.require("@electron/remote") as ElectronRemote | null;
-      if (!remote?.BrowserWindow) throw new Error("no remote");
+      const built = await this.buildExportDocument();
+      if (!built) return;
 
       let win: ElectronBrowserWindow, url: string;
       try {
-        ({ win, url } = await this.loadExportWindow(remote, fullHTML));
+        ({ win, url } = await this.loadExportWindow(desktop.remote, built.fullHTML));
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
-        new Notice(this.plugin.t.pageLoadFailed(msg));
-        this.setExportBusy(null);
+        new Notice(t.pageLoadFailed(errorText(err)));
         return;
       }
-      const cleanupWin = () => { URL.revokeObjectURL(url); win.close(); this.setExportBusy(null); };
 
       win.webContents.print({}, (success: boolean, failureReason: string) => {
         // Electron reports a user-cancelled print job as a failure too, only
         // surface a Notice for genuine errors.
-        if (!success && failureReason !== "cancelled") {
-          new Notice("MD2PDF PDF: print failed: " + failureReason);
-        }
-        cleanupWin();
+        if (!success && failureReason !== "cancelled") new Notice(t.printFailed(failureReason));
+        URL.revokeObjectURL(url);
+        win.close();
+        this.setExportBusy(null);
       });
-    } catch {
-      new Notice("MD2PDF requires the Obsidian desktop app.");
-      this.setExportBusy(null);
+      handedOff = true;
+    } catch (err: unknown) {
+      console.error("[md2pdf] print error:", err);
+      new Notice(t.printFailed(errorText(err)));
+    } finally {
+      if (!handedOff) this.setExportBusy(null);
     }
   }
+}
+
+/** The message of a thrown value, whatever was thrown. */
+function errorText(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
 }

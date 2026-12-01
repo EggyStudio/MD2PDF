@@ -5,8 +5,9 @@
 // a list of typographic terms, and a translation of those reads worse than the
 // terms themselves.
 //
-// `auto` follows Obsidian, which keeps the interface language in local storage
-// under `language`. Anything it does not know falls back to English.
+// `auto` follows the interface language Obsidian reports through `getLanguage()`,
+// which the plugin reads and passes in. Anything it does not know falls back to
+// English.
 //
 // Imports nothing from `obsidian`, so the tests reach all of it.
 
@@ -46,6 +47,9 @@ export interface Strings {
   larger: string;
   fit: string;
   fitTitle: string;
+  /** The top bar before a note is loaded. */
+  noNote: string;
+  goToPage: (n: number) => string;
   /** The sidebar beside the preview. */
   groupDocument: string;
   groupPage: string;
@@ -71,6 +75,23 @@ export interface Strings {
   contentCutOff: string;
   generating: string;
   pageLoadFailed: (reason: string) => string;
+  contentTooTall: string;
+  saveDialogTitle: string;
+  saved: (path: string) => string;
+  saveFailed: (reason: string) => string;
+  pdfFailed: (reason: string) => string;
+  printFailed: (reason: string) => string;
+  desktopOnly: string;
+  whatsNew: string;
+  /** Removing heading numbers typed into notes. */
+  noTypedNumbers: string;
+  removeNumbersAsk: (count: number, notes: number, name: string, autoNumbersOn: boolean) => string;
+  removedNumbers: (count: number, notes: number, name: string) => string;
+  remove: string;
+  changeFailed: (reason: string) => string;
+  /** Copying the built-in cover templates into the vault. */
+  templatesCreated: (count: number, folder: string) => string;
+  templatesExist: (folder: string) => string;
   /** The rows of the built-in report cover, and the help in a copied template. */
   coverAuthor: string;
   coverCourse: string;
@@ -138,6 +159,8 @@ Mermaid diagrams, Markdown tables and formulas are laid out as Obsidian lays the
   larger: "Larger",
   fit: "Fit",
   fitTitle: "A page as wide as the preview",
+  noNote: "No note",
+  goToPage: (n) => `Go to page ${n}`,
   groupDocument: "Document",
   groupPage: "Page",
   style: "Style",
@@ -161,6 +184,30 @@ Mermaid diagrams, Markdown tables and formulas are laid out as Obsidian lays the
   contentCutOff: "content cut off",
   generating: "MD2PDF: generating PDF…",
   pageLoadFailed: (reason) => `MD2PDF: failed to load page: ${reason}`,
+  contentTooTall: "MD2PDF: some content is taller than one page and cannot be split, so it "
+    + "will be cut off. A smaller font, larger margins or a shorter block let it fit.",
+  saveDialogTitle: "Save PDF",
+  saved: (path) => `MD2PDF: PDF saved to ${path}`,
+  saveFailed: (reason) => `MD2PDF: failed to save: ${reason}`,
+  pdfFailed: (reason) => `MD2PDF: failed to write the PDF: ${reason}`,
+  printFailed: (reason) => `MD2PDF: print failed: ${reason}`,
+  desktopOnly: "MD2PDF needs the Obsidian desktop app to write a PDF.",
+  whatsNew: "What's new",
+  noTypedNumbers: "MD2PDF: no typed heading numbers found.",
+  removeNumbersAsk: (count, notes, name, autoNumbersOn) =>
+    `Remove ${count} heading ${count === 1 ? "number" : "numbers"} from `
+    + `${notes === 1 ? `"${name}"` : `${notes} notes`}? MD2PDF adds the numbers at export instead.`
+    + (autoNumbersOn
+      ? " Auto Heading Numbers is still on and would write them back, so turn it off first."
+      : ""),
+  removedNumbers: (count, notes, name) =>
+    `MD2PDF: removed ${count} heading ${count === 1 ? "number" : "numbers"} from `
+    + `${notes === 1 ? `"${name}"` : `${notes} notes`}.`,
+  remove: "Remove",
+  changeFailed: (reason) => `MD2PDF: the notes could not be changed: ${reason}`,
+  templatesCreated: (count, folder) =>
+    `MD2PDF: ${count} cover ${count === 1 ? "template" : "templates"} created in "${folder}".`,
+  templatesExist: (folder) => `MD2PDF: the templates already exist in "${folder}".`,
   coverAuthor: "Written by",
   coverCourse: "Course",
   coverClass: "Class",
@@ -231,6 +278,8 @@ Mermaid-Diagramme, Markdown-Tabellen und Formeln werden gesetzt, wie Obsidian si
   larger: "Größer",
   fit: "Breite",
   fitTitle: "Eine Seite so breit wie die Vorschau",
+  noNote: "Keine Notiz",
+  goToPage: (n) => `Zu Seite ${n}`,
   groupDocument: "Dokument",
   groupPage: "Seite",
   style: "Stil",
@@ -254,6 +303,32 @@ Mermaid-Diagramme, Markdown-Tabellen und Formeln werden gesetzt, wie Obsidian si
   contentCutOff: "Inhalt abgeschnitten",
   generating: "MD2PDF: PDF wird geschrieben…",
   pageLoadFailed: (reason) => `MD2PDF: Die Seite ließ sich nicht laden: ${reason}`,
+  contentTooTall: "MD2PDF: Ein Teil des Inhalts ist höher als eine Seite und lässt sich nicht "
+    + "teilen, er wird abgeschnitten. Eine kleinere Schrift, breitere Ränder oder ein kürzerer "
+    + "Block lassen ihn passen.",
+  saveDialogTitle: "PDF sichern",
+  saved: (path) => `MD2PDF: PDF gesichert unter ${path}`,
+  saveFailed: (reason) => `MD2PDF: Sichern fehlgeschlagen: ${reason}`,
+  pdfFailed: (reason) => `MD2PDF: Das PDF ließ sich nicht schreiben: ${reason}`,
+  printFailed: (reason) => `MD2PDF: Drucken fehlgeschlagen: ${reason}`,
+  desktopOnly: "MD2PDF braucht die Desktop-App von Obsidian, um ein PDF zu schreiben.",
+  whatsNew: "Neuigkeiten",
+  noTypedNumbers: "MD2PDF: Keine eingetippten Überschriftennummern gefunden.",
+  removeNumbersAsk: (count, notes, name, autoNumbersOn) =>
+    `${count} ${count === 1 ? "Überschriftennummer" : "Überschriftennummern"} aus `
+    + `${notes === 1 ? `"${name}"` : `${notes} Notizen`} entfernen? MD2PDF setzt die Nummern `
+    + "beim Export selbst."
+    + (autoNumbersOn
+      ? " Auto Heading Numbers ist noch an und würde sie zurückschreiben, also zuerst abschalten."
+      : ""),
+  removedNumbers: (count, notes, name) =>
+    `MD2PDF: ${count} ${count === 1 ? "Überschriftennummer" : "Überschriftennummern"} aus `
+    + `${notes === 1 ? `"${name}"` : `${notes} Notizen`} entfernt.`,
+  remove: "Entfernen",
+  changeFailed: (reason) => `MD2PDF: Die Notizen ließen sich nicht ändern: ${reason}`,
+  templatesCreated: (count, folder) =>
+    `MD2PDF: ${count} ${count === 1 ? "Deckblattvorlage" : "Deckblattvorlagen"} in "${folder}" angelegt.`,
+  templatesExist: (folder) => `MD2PDF: Die Vorlagen liegen schon in "${folder}".`,
   coverAuthor: "Verfasst von",
   coverCourse: "Fach",
   coverClass: "Klasse",

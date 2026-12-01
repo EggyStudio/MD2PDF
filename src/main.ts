@@ -58,14 +58,14 @@ export default class MarkdownPDFPlugin extends Plugin {
     void warmUpMathJax(this.app);
     this.addCommand({
       id: "open-panel",
-      name: "Open Panel",
+      name: "Open panel",
       callback: () => this.openModal(),
     });
     this.registerEvent(
       this.app.workspace.on("file-menu", (menu: Menu, file) => {
         if (!(file instanceof TFile) || file.extension !== "md") return;
         menu.addItem((item) =>
-          item.setTitle("MD2PDF: Open Panel").setIcon("file-output")
+          item.setTitle(this.t.openPanel).setIcon("file-output")
               .onClick(() => this.openModal(file)),
         );
       }),
@@ -137,23 +137,24 @@ export default class MarkdownPDFPlugin extends Plugin {
       const { count } = removeTypedHeadingNumbers(await this.app.vault.cachedRead(file), start);
       if (count) hits.push({ file, count });
     }
+    const t = this.t;
     if (!hits.length) {
-      new Notice("MD2PDF PDF: no typed heading numbers found.");
+      new Notice(t.noTypedNumbers);
       return;
     }
     const total = hits.reduce((n, h) => n + h.count, 0);
-    const where = hits.length === 1 ? `"${hits[0].file.basename}"` : `${hits.length} notes`;
-    const warn = this.isPluginEnabled(AUTO_NUMBERS_PLUGIN)
-      ? " Auto Heading Numbers is still on and would write them back: turn it off first."
-      : "";
-    new ConfirmModal(this.app,
-      `Remove ${total} heading number(s) from ${where}? MD2PDF adds the numbers at export instead.${warn}`,
-      async () => {
+    const name = hits[0].file.basename;
+    const question = t.removeNumbersAsk(total, hits.length, name, this.isPluginEnabled(AUTO_NUMBERS_PLUGIN));
+    new ConfirmModal(this.app, question, t.remove, t.cancel, async () => {
+      try {
         for (const { file } of hits) {
           await this.app.vault.process(file, (md) => removeTypedHeadingNumbers(md, start).md);
         }
-        new Notice(`MD2PDF PDF: removed ${total} heading number(s) from ${where}.`);
-      }).open();
+        new Notice(t.removedNumbers(total, hits.length, name));
+      } catch (err: unknown) {
+        new Notice(t.changeFailed(err instanceof Error ? err.message : String(err)));
+      }
+    }).open();
   }
 
   // Cover templates
@@ -189,9 +190,7 @@ export default class MarkdownPDFPlugin extends Plugin {
       await this.app.vault.create(path, templateHelp(this.t) + "\n" + tpl.content(this.t));
       created++;
     }
-    new Notice(created
-      ? `MD2PDF PDF: ${created} cover template(s) created in "${folder}".`
-      : `MD2PDF PDF: templates already exist in "${folder}".`);
+    new Notice(created ? this.t.templatesCreated(created, folder) : this.t.templatesExist(folder));
   }
 
   onunload() {
@@ -208,7 +207,7 @@ export default class MarkdownPDFPlugin extends Plugin {
    *  Replaces any notes window already open, matching openModal() above. */
   openReleaseNotes(): void {
     this.activeNotesModal?.close();
-    this.activeNotesModal = new ReleaseNotesModal(this.app, this, releaseHistory(), "What's new");
+    this.activeNotesModal = new ReleaseNotesModal(this.app, this, releaseHistory(), this.t.whatsNew);
     this.activeNotesModal.open();
   }
 
@@ -435,7 +434,13 @@ export default class MarkdownPDFPlugin extends Plugin {
 
 /** A yes/no question before changing notes. */
 class ConfirmModal extends Modal {
-  constructor(app: App, private message: string, private onConfirm: () => Promise<void>) {
+  constructor(
+    app: App,
+    private message: string,
+    private confirmText: string,
+    private cancelText: string,
+    private onConfirm: () => Promise<void>,
+  ) {
     super(app);
   }
 
@@ -443,8 +448,8 @@ class ConfirmModal extends Modal {
     this.setTitle("MD2PDF");
     this.contentEl.createEl("p", { text: this.message });
     new Setting(this.contentEl)
-      .addButton((b) => b.setButtonText("Cancel").onClick(() => this.close()))
-      .addButton((b) => b.setButtonText("Remove").setDestructive().onClick(() => {
+      .addButton((b) => b.setButtonText(this.cancelText).onClick(() => this.close()))
+      .addButton((b) => b.setButtonText(this.confirmText).setDestructive().onClick(() => {
         this.close();
         void this.onConfirm();
       }));
