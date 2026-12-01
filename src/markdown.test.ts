@@ -2,7 +2,7 @@
 
 import { describe, it, expect } from "vitest";
 import {
-  frontmatterAsCodeBlock, removeEmptyBlocks, splitMarkdownSections,
+  fenceTracker, frontmatterAsCodeBlock, insertHeadingBreaks, removeEmptyBlocks, splitMarkdownSections,
   separateBlocks, startColumnsAtFirstChapter, stripCommentLines, stripFrontmatter,
 } from "./markdown";
 
@@ -384,5 +384,67 @@ describe("separateBlocks", () => {
 
   it("leaves the last line alone", () => {
     expect(separateBlocks("Text\n</div>")).toBe("Text\n</div>");
+  });
+});
+
+describe("fenceTracker", () => {
+  const inside = (md: string) => {
+    const track = fenceTracker();
+    return md.split("\n").map(track);
+  };
+
+  it("counts the fences and what stands between them", () => {
+    expect(inside("a\n```js\nx\n```\nb")).toEqual([false, true, true, true, false]);
+  });
+
+  it("closes only on the same character, at least as long, with nothing after it", () => {
+    expect(inside("````\n```\n~~~~\n```` x\n````\nb")).toEqual([true, true, true, true, true, false]);
+  });
+
+  it("takes an indented fence, as a list item holds one", () => {
+    expect(inside("- item\n    ```\n    # code\n    ```\nb")).toEqual([false, true, true, true, false]);
+  });
+
+  it("takes no backtick fence whose info string holds a backtick", () => {
+    expect(inside("``` a`b\nnext")).toEqual([false, false]);
+  });
+});
+
+describe("splitMarkdownSections inside fenced code", () => {
+  // A blank doc comment in Rust or C# is a `///` line of its own, and it broke
+  // the page in the middle of the code block, tearing the block in two.
+  it("keeps a `///` line inside a code block as code", () => {
+    const md = "Text\n\n```rust\n/// Adds one.\n///\n/// Never panics.\nfn f() {}\n```\n\nAfter";
+    const sections = splitMarkdownSections(md);
+    expect(sections).toHaveLength(1);
+    expect(sections[0].content).toContain("///\n/// Never panics.");
+  });
+
+  it("breaks again after the block has closed", () => {
+    const md = "```\n///\n```\n///\nNext";
+    expect(splitMarkdownSections(md).map((s) => s.content)).toEqual(["```\n///\n```", "Next"]);
+  });
+});
+
+describe("insertHeadingBreaks", () => {
+  it("breaks before every top-level heading but the first line", () => {
+    expect(insertHeadingBreaks("# A\ntext\n# B", true, false)).toBe("# A\ntext\n///\n# B");
+  });
+
+  it("breaks before second-level headings only when asked", () => {
+    expect(insertHeadingBreaks("x\n## B\n### C", false, true)).toBe("x\n///\n## B\n### C");
+    expect(insertHeadingBreaks("x\n## B", true, false)).toBe("x\n## B");
+  });
+
+  it("changes nothing when neither level breaks", () => {
+    expect(insertHeadingBreaks("x\n# A", false, false)).toBe("x\n# A");
+  });
+
+  // An indented fence went unseen, so a shell comment inside it read as a
+  // heading and the page broke in the middle of the code.
+  it("leaves a `#` line inside an indented code block alone", () => {
+    const md = "- step\n\n    ```bash\n    # install\n# also code\n    ```\n# After";
+    expect(insertHeadingBreaks(md, true, false)).toBe(
+      "- step\n\n    ```bash\n    # install\n# also code\n    ```\n///\n# After");
   });
 });

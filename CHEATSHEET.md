@@ -44,7 +44,7 @@ What each of them does is in the [README](README.md), and the example note under
 | `![Title\|340](picture.webp)` | A picture 340 px wide, as Obsidian reads it |
 | `**Figure 3**`, `*Title*`, picture, `*Note.*` | A figure block, held on one page |
 | `**Table 2**`, `*Title*`, table, `*Note.*` | A table block, held the same way |
-| `///` | A page break |
+| `///` | A page break, on a line of its own outside fenced code |
 | `/// landscape`, `/// portrait` | A page break, and that orientation from there on |
 | `/// 2col`, `/// 1col` | A page break, and that many columns from there on |
 | `/// landscape 3col` | Both at once |

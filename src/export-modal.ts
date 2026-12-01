@@ -20,6 +20,7 @@ import {
 import {
   normalizeMarkdown, separateBlocks, stripFrontmatter, frontmatterAsCodeBlock, stripCommentLines,
   splitMarkdownSections, startColumnsAtFirstChapter, isRTLContent, renderMarkdownToEl, frontmatterSource,
+  insertHeadingBreaks,
 } from "./markdown";
 import {
   paginateEl, buildPageLayouts, extractOutlineEntries, injectPDFOutline, PageGeometry, PageLayout,
@@ -609,48 +610,6 @@ export class PDFExportModal extends Modal {
     }
   }
 
-  // Inserts `///` before H1/H2 headings, skipping headings inside fenced
-  // code blocks and the very first heading in the document.
-  private static insertAutoBreaks(
-    md: string,
-    breakH1: boolean,
-    breakH2: boolean,
-  ): string {
-    if (!breakH1 && !breakH2) return md;
-
-    const lines = md.split("\n");
-    const out: string[] = [];
-    let inFence = false;
-    let fenceMarker = "";
-
-    for (const line of lines) {
-      if (!inFence) {
-        const open = line.match(/^(`{3,}|~{3,})/);
-        if (open) {
-          inFence     = true;
-          fenceMarker = open[1];
-        } else if (out.length > 0) {
-          if      (breakH1 && /^# /.test(line))  out.push("///");
-          else if (breakH2 && /^## /.test(line)) out.push("///");
-        }
-      } else {
-        // Close fence: same character, at least as long.
-        const close = line.match(/^(`{3,}|~{3,})\s*$/);
-        if (
-          close &&
-          close[1][0] === fenceMarker[0] &&
-          close[1].length >= fenceMarker.length
-        ) {
-          inFence     = false;
-          fenceMarker = "";
-        }
-      }
-      out.push(line);
-    }
-
-    return out.join("\n");
-  }
-
   private async doRender(token: number) {
     const s = this.plugin.settings;
     // Read once, since the panel stays editable while the render awaits, and
@@ -679,7 +638,7 @@ export class PDFExportModal extends Modal {
       md = `# ${this.currentFile.basename}\n\n${md}`;
     }
 
-    md = PDFExportModal.insertAutoBreaks(md, s.autoBreakH1, s.autoBreakH2);
+    md = insertHeadingBreaks(md, s.autoBreakH1, s.autoBreakH2);
 
     let sections = splitMarkdownSections(md, s.orientation);
     if (s.columns > 1 && s.columnsFromFirstChapter) sections = startColumnsAtFirstChapter(sections);

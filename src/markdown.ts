@@ -130,9 +130,52 @@ export function parsePageBreak(line: string): { orientation?: "portrait" | "land
   return out;
 }
 
+const FENCE_RE = /^[ \t]*(`{3,}|~{3,})(.*)$/;
+
+/**
+ * Follows fenced code blocks line by line. The function it returns is fed each
+ * line in order and answers whether that line belongs to a fenced block, the
+ * opening and closing fences included. A fence closes on a line of the same
+ * character, at least as long, with nothing after it, and a backtick fence's
+ * info string holds no backtick (CommonMark). Indentation is not held against a
+ * fence, since one inside a list item stands indented.
+ */
+export function fenceTracker(): (line: string) => boolean {
+  let open = "";
+  return (line) => {
+    const m = FENCE_RE.exec(line);
+    if (!open) {
+      if (!m || (m[1][0] === "`" && m[2].includes("`"))) return false;
+      open = m[1];
+      return true;
+    }
+    if (m && m[1][0] === open[0] && m[1].length >= open.length && !m[2].trim()) open = "";
+    return true;
+  };
+}
+
+/** Puts a `///` page break before each top-level (`# `) and, when asked, each
+ *  second-level (`## `) heading. The first line of the text gets none, and a
+ *  `#` line inside fenced code is code, not a heading. */
+export function insertHeadingBreaks(md: string, breakH1: boolean, breakH2: boolean): string {
+  if (!breakH1 && !breakH2) return md;
+  const inFence = fenceTracker();
+  const out: string[] = [];
+  for (const line of md.split("\n")) {
+    if (!inFence(line) && out.length > 0) {
+      if ((breakH1 && /^ {0,3}#[ \t]/.test(line)) || (breakH2 && /^ {0,3}##[ \t]/.test(line))) {
+        out.push("///");
+      }
+    }
+    out.push(line);
+  }
+  return out.join("\n");
+}
+
 /** Splits on `///` manual page-break markers, trimming and dropping empty
  *  sections. Orientation and column count after a marker stay in effect
- *  until the next marker that sets them. */
+ *  until the next marker that sets them. A `///` line inside fenced code is
+ *  code (a doc comment in Rust or C#), not a break. */
 export function splitMarkdownSections(
   md: string,
   defaultOrientation: "portrait" | "landscape" = "portrait",
@@ -153,8 +196,9 @@ export function splitMarkdownSections(
     currentLines = [];
   };
 
+  const inFence = fenceTracker();
   for (const line of lines) {
-    const brk = parsePageBreak(line);
+    const brk = inFence(line) ? null : parsePageBreak(line);
     if (brk) {
       flush();
       if (brk.orientation) activeOrientation = brk.orientation;
