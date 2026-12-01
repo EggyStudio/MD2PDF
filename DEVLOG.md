@@ -7,7 +7,9 @@ under its first name.
 
 ## 2026-12-01
 
-Version 1.0.2 carries the id `mdpdf`, the directory holding an entry for `md-to-pdf` already, which belongs to another plugin.
+Version 1.0.3 carries the id `md-pdf`.
+
+Version 1.0.2 carried the id `mdpdf`, the directory holding an entry for `md-to-pdf` already, which belongs to another plugin.
 
 Version 1.0.1 carried the id `md-to-pdf`. Obsidian's manifest rules allow a plugin's id only
 lowercase letters and hyphens, which the digit in the one before it broke, and the directory turned
