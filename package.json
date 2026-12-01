@@ -1,6 +1,6 @@
 {
-  "name": "md-to-pdf",
-  "version": "1.0.1",
+  "name": "mdpdf",
+  "version": "1.0.2",
   "description": "Obsidian plugin: MD2PDF (fork of Advanced PDF Export)",
   "author": "EggyStudio (fork of ShrekBytes/advanced-pdf-export)",
   "repository": {

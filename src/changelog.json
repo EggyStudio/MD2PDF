@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.0.2",
+    "date": "2026-12-01",
+    "changes": [
+      "The plugin's id is mdpdf, since md-to-pdf belongs to another plugin in the directory."
+    ]
+  },
+  {
     "version": "1.0.1",
     "date": "2026-12-01",
     "changes": [

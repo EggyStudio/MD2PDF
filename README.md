@@ -23,10 +23,10 @@ The plugin is not in the community list. Build it and copy three files into a va
 ```bash
 npm install
 npm run build
-MD2PDF_PLUGIN_DIR=<vault>/.obsidian/plugins/md-to-pdf npm run deploy
+MD2PDF_PLUGIN_DIR=<vault>/.obsidian/plugins/mdpdf npm run deploy
 ```
 
-Then turn on Community plugins in Obsidian and enable MD2PDF, whose id is `md-to-pdf`. `npm run deploy` copies `main.js`,
+Then turn on Community plugins in Obsidian and enable MD2PDF, whose id is `mdpdf`. `npm run deploy` copies `main.js`,
 `manifest.json` and `styles.css` and leaves a vault's own `data.json` alone, so settings survive an
 update.
 

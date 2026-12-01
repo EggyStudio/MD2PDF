@@ -348,7 +348,7 @@ export class PDFExportModal extends Modal {
     settingsBtn.addEventListener("click", () => {
       const settings = (this.app as App & AppWithSettings).setting;
       settings?.open?.();
-      settings?.openTabById?.("md-to-pdf");
+      settings?.openTabById?.("mdpdf");
     });
 
     this.renderBtn = right.createEl("button", { cls: "md2pdf-btn md2pdf-btn-icon" });
