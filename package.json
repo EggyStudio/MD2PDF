@@ -1,6 +1,6 @@
 {
   "name": "md-pdf",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Obsidian plugin: MD2PDF (fork of Advanced PDF Export)",
   "author": "EggyStudio (fork of ShrekBytes/advanced-pdf-export)",
   "repository": {
@@ -15,8 +15,8 @@
     "deploy": "npm run build && node scripts/deploy.mjs"
   },
   "devDependencies": {
-    "@codemirror/state": "^6.5.2",
-    "@codemirror/view": "^6.36.2",
+    "@codemirror/state": "6.5.0",
+    "@codemirror/view": "6.38.6",
     "@types/node": "^22.20.0",
     "esbuild": "^0.28.2",
     "happy-dom": "^21.0.4",

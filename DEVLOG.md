@@ -7,7 +7,7 @@ under its first name.
 
 ## 2026-12-01
 
-Version 1.0.4 answers the directory's review. A picture's width goes through Obsidian's own helper
+Version 1.0.5 answers the directory's review. A picture's width goes through Obsidian's own helper
 rather than into the element's style, the interface language comes from Obsidian rather than the
 browser's storage, elements are built with Obsidian's helpers, the manifest points at the account
 instead of this repository, and a release attests where its files were built. The name stays in
