@@ -37,6 +37,7 @@ import {
   coverChoiceFromFrontmatter, coverVariables, fillCoverTemplate, findTemplate, parseDefaults,
 } from "./cover";
 import { pdfFileName, resolveSaveLocation } from "./save-path";
+import { LayoutStamp, layoutIsCurrent } from "./layout-stamp";
 import { SLOT_CLASS, barInnerHTML, barSlots, slotRules } from "./header-footer";
 
 // Electron type shims
@@ -114,6 +115,8 @@ interface LayoutCache {
   isRTL: boolean;
   /** Language for hyphenation, empty when the text is not justified. */
   lang: string;
+  /** The text and render it was made from, so an export can tell it is out of date. */
+  stamp: LayoutStamp;
 }
 
 // Header / footer / frame rendering helpers
@@ -650,7 +653,10 @@ export class PDFExportModal extends Modal {
 
   private async doRender(token: number) {
     const s = this.plugin.settings;
-    let md = separateBlocks(normalizeMarkdown(this.editorEl.value));
+    // Read once, since the panel stays editable while the render awaits, and
+    // the layout is stamped with the text it was made from.
+    const source = this.editorEl.value;
+    let md = separateBlocks(normalizeMarkdown(source));
     const frontmatter = readFrontmatter(md);
 
     if (s.hideFrontmatter) {
@@ -711,7 +717,7 @@ export class PDFExportModal extends Modal {
     // Clamp to at least 1 px so the paginator sandbox never has zero dimensions.
     const contentW = Math.max(1, pw - mLeft - mRight);
     const contentH = Math.max(1, ph - mTop - mBottom - footerH - headerH);
-    const isRTL    = isRTLContent(this.editorEl.value);
+    const isRTL    = isRTLContent(source);
     const docCSS   = buildDocCSS(s, isRTL);
     const sourcePath = this.currentFile?.path ?? "pdf-export";
 
@@ -762,6 +768,7 @@ export class PDFExportModal extends Modal {
 
     // Re-confirm the MathJax stylesheet is settled immediately before reading it.
     await waitForMathJaxStylesheetStable();
+    if (token !== this.renderToken) return;
 
     // Strip @font-face before adding MathJax CSS to adoptedStyleSheets, document.head
     // fonts are accessible to shadow DOM per spec, and some Electron builds silently
@@ -829,7 +836,7 @@ export class PDFExportModal extends Modal {
 
     const layouts = buildPageLayouts(allPages, s, this.currentFile?.basename ?? "", pageGeometries, pageKinds);
     if (tocPlacement.placed) fillTocPageNumbers(layouts);
-    this.layoutCache = { layouts, pw, ph, mTop, mLeft, mRight, footerH, headerH, contentW, contentH, docCSS: fullCSS, fontFamily: resolveFont(s), accentColor: s.accentColor, pageBackground: s.pageBackground, isRTL, lang: docLang };
+    this.layoutCache = { layouts, pw, ph, mTop, mLeft, mRight, footerH, headerH, contentW, contentH, docCSS: fullCSS, fontFamily: resolveFont(s), accentColor: s.accentColor, pageBackground: s.pageBackground, isRTL, lang: docLang, stamp: { source, token } };
 
     this.drawPreview(this.layoutCache, s.previewScale);
     this.readCurrentPage();
@@ -1128,9 +1135,11 @@ export class PDFExportModal extends Modal {
   private async buildExportDocument(): Promise<{ fullHTML: string; layouts: PageLayout[] } | null> {
     const s = this.plugin.settings;
 
-    // Ensure we have a layout, run a full render if the modal was just opened.
-    // The export/print button is already disabled, so no paint yield is needed.
-    if (!this.layoutCache) {
+    // Lay the pages out again unless they hold the panel's current text and no
+    // render has been asked for since. The text changes without a render, and a
+    // setting change renders after a delay. The export and print buttons are
+    // already disabled, so no paint yield is needed.
+    if (!layoutIsCurrent(this.layoutCache?.stamp ?? null, this.editorEl.value, this.renderToken)) {
       // Cancel any pending debounced render, this export render supersedes it.
       if (this.renderDebounceTimer !== null) {
         window.clearTimeout(this.renderDebounceTimer);
