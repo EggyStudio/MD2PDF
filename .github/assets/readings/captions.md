@@ -1,0 +1,1 @@
+2026-12-01-example-and-source.webp | The example note under `examples/paper.md` on the left and a page of its export on the right, set in two columns with a figure across both, at the settings the plugin starts with.

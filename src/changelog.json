@@ -1,0 +1,78 @@
+[
+  {
+    "version": "4.8.0",
+    "date": "2026-10-29",
+    "changes": [
+      "Fixed show YAML frontmatter when hide frontmatter is off."
+    ]
+  },
+  {
+    "version": "4.7.7",
+    "date": "2026-10-09",
+    "changes": [
+      "Fixed es! No longer any more cropping! However, there are now large gaps between the sections where there are nested bullet points.",
+      "Fixed render math fonts correctly in exported PDFs."
+    ]
+  },
+  {
+    "version": "4.7.6",
+    "date": "2026-10-09",
+    "changes": []
+  },
+  {
+    "version": "4.7.4",
+    "date": "2026-10-09",
+    "changes": []
+  },
+  {
+    "version": "4.7.3",
+    "date": "2026-10-09",
+    "changes": [
+      "Fixed table rows with several tall cells being cut off at a page break.",
+      "Fixed page breaks cutting off nested lists and tall table rows.",
+      "Fixed blank lines from comment-only lines inside a paragraph.",
+      "Fixed blank lines left behind by comment-only lines."
+    ]
+  },
+  {
+    "version": "4.7.2",
+    "date": "2026-09-30",
+    "changes": []
+  },
+  {
+    "version": "4.7.1",
+    "date": "2026-09-30",
+    "changes": [
+      "Added release notes on the GitHub release page.",
+      "Fixed release notes that read as sentences."
+    ]
+  },
+  {
+    "version": "4.7.0",
+    "date": "2026-09-30",
+    "changes": [
+      "Fixed make the commit check and the generator agree on what is readable.",
+      "Fixed fail the changelog generator loudly instead of guessing.",
+      "Added release notes after an update.",
+      "Fixed keep markdown table column alignment in headers.",
+      "Added pre-fill the save dialog with the note's folder and name."
+    ]
+  },
+  {
+    "version": "4.6.0",
+    "date": "2026-09-23",
+    "changes": [
+      "Added a configurable table border color.",
+      "Fixed the font weight applied to H2 headings.",
+      "Removed the automatic uppercase styling from H4 headings."
+    ]
+  },
+  {
+    "version": "4.5.0",
+    "date": "2026-08-28",
+    "changes": [
+      "Added a bold text color setting.",
+      "Added a button to reset a preset's colors back to their defaults."
+    ]
+  }
+]

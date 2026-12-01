@@ -1,0 +1,10 @@
+{
+  "id": "md2pdf",
+  "name": "MD2PDF",
+  "version": "0.1.0",
+  "minAppVersion": "1.13.0",
+  "description": "Markdown to PDF with a live preview: columns that a full-width figure interrupts, a table of contents with page numbers, numbered headings, cover pages and figure blocks that stay together. Fork of Advanced PDF Export by ShrekBytes, GPL-3.0.",
+  "author": "EggyStudio",
+  "isDesktopOnly": true,
+  "authorUrl": "https://github.com/EggyStudio/MD2PDF"
+}

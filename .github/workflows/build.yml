@@ -1,0 +1,56 @@
+# Every push and pull request. The sources are type checked and bundled with a failure on any
+# TypeScript error (NORM.md, N 6.1) and the tests run on Linux, Windows and macOS, the desktop
+# systems Obsidian ships for (N 6.2).
+name: build
+
+# Documents are left out, the README apart, whose commands a reader follows.
+on:
+  push:
+    paths: ['**', '!.github/**.md', '!AGENTS.md', '!.github/assets/**']
+  pull_request:
+    paths: ['**', '!.github/**.md', '!AGENTS.md', '!.github/assets/**']
+
+permissions:
+  contents: read
+
+# A newer push to a branch cancels the run of the one before it, whose result nobody reads.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # Linux and macOS named rather than the latest labels, so a new release under a label
+        # changes nothing with no commit to show for it.
+        os: [ubuntu-24.04, windows-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    # The install took 20 seconds and the build and tests 5 together on a desktop from an empty
+    # package folder, so 20 minutes is reached only where an install or a test hangs (N 6.8).
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm test -- --reporter=junit --outputFile=test-results/vitest.xml
+
+      # Type check and bundle, which fails on any TypeScript error.
+      - run: npm run build
+
+      - uses: actions/upload-artifact@v7
+        # Kept for a job canceled as well as one that failed, since a cut-short run is the one to
+        # read.
+        if: failure() || cancelled()
+        with:
+          name: test-results-${{ matrix.os }}
+          path: test-results/
+          if-no-files-found: ignore

@@ -1,0 +1,35 @@
+{
+  "name": "md2pdf",
+  "version": "0.1.0",
+  "description": "Obsidian plugin: MD2PDF (fork of Advanced PDF Export)",
+  "author": "EggyStudio (fork of ShrekBytes/advanced-pdf-export)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ShrekBytes/advanced-pdf-export"
+  },
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "test": "vitest run",
+    "deploy": "npm run build && node scripts/deploy.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.0",
+    "esbuild": "^0.28.2",
+    "happy-dom": "^21.0.4",
+    "obsidian": "^1.13.0",
+    "tslib": "^2.8.1",
+    "typescript": "^5.8.3",
+    "vitest": "^5.0.3"
+  },
+  "dependencies": {
+    "pdf-lib": "^1.17.1"
+  },
+  "overrides": {
+    "moment": "2.31.0"
+  },
+  "allowScripts": {
+    "esbuild@0.25.5": true
+  }
+}
