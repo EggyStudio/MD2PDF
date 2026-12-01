@@ -97,6 +97,13 @@ npm run build     # tsc --noEmit, then the esbuild bundle into main.js
 
 Both run on Linux, Windows and macOS on every push. The tests need no Obsidian and no window.
 
+## Releasing
+
+A release is a tag that names the version, `0.1.0` rather than `v0.1.0`, which Obsidian's directory
+reads as the version it installs. The tag has to agree with `manifest.json`, which the release
+workflow checks before it builds, and the release carries `main.js`, `manifest.json` and
+`styles.css` as its assets.
+
 ## License
 
 GPL-3.0-or-later, the license of the work this is a fork of,

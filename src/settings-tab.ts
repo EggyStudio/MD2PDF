@@ -141,7 +141,7 @@ export class PDFExportSettingTab extends PluginSettingTab {
     ["10", "11", "12", "13", "14", "15", "16"].forEach((v) => { fontSizeOptions[v] = v + "px"; });
 
     return [
-      group("Style Preset", [
+      group("Style preset", [
         {
           name: "Preset",
           // Rendered imperatively (dropdown + button on one row) rather than as a
@@ -182,7 +182,7 @@ export class PDFExportSettingTab extends PluginSettingTab {
         dropdown("Orientation", "orientation", { portrait: "Portrait", landscape: "Landscape" }),
       ]),
 
-      group("Margin & Frame", [
+      group("Margin and frame", [
         num("Margin top (mm)", "marginTop", { min: 0 }),
         num("Margin bottom (mm)", "marginBottom", { min: 0 }),
         num("Margin left (mm)", "marginLeft", { min: 0 }),

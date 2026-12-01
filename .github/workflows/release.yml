@@ -1,10 +1,11 @@
-# A tag that starts with v publishes a release. Nothing else triggers it, so a
-# push to main never writes to the repository.
+# A tag that names a version publishes a release. Nothing else triggers it, so a
+# push to main never writes to the repository. Obsidian's directory reads the
+# tag as the version, so it carries no leading letter.
 name: release
 
 on:
   push:
-    tags: ['v*']
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
 
 permissions:
   contents: write
@@ -31,9 +32,8 @@ jobs:
 
       - name: Check the tag against the manifest
         run: |
-          tag="${GITHUB_REF_NAME#v}"
           manifest="$(node -p "require('./manifest.json').version")"
-          if [ "$tag" != "$manifest" ]; then
+          if [ "$GITHUB_REF_NAME" != "$manifest" ]; then
             echo "Tag $GITHUB_REF_NAME and manifest version $manifest disagree" >&2
             exit 1
           fi

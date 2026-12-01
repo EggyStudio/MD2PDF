@@ -81,3 +81,4 @@ What each of them does is in the [README](README.md), and the example note under
 | `npm run dev` | esbuild in watch mode |
 | `npm run deploy` | Build, then copy `main.js`, `manifest.json` and `styles.css` into a vault |
 | `build/version.sh` | The version, `build/version.txt` plus the commits since it last changed |
+| `git tag 0.1.0 && git push --tags` | Builds and publishes a release with the three files a vault needs |
