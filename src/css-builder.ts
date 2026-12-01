@@ -1,7 +1,7 @@
 // CSS generation.
 //
 // Turns a PDFExportSettings object into the actual CSS strings the preview
-// (shadow DOM) and export (print HTML) paths both consume — plus the MathJax
+// (shadow DOM) and export (print HTML) paths both consume, plus the MathJax
 // stylesheet-extraction helpers needed to make typeset formulas show up
 // correctly in either path. Everything here is pure string-building; it
 // doesn't touch the DOM beyond reading already-rendered MathJax stylesheets.
@@ -44,7 +44,7 @@ export function escapeCSSForStyle(css: string): string {
   return css.replace(/<\/style/gi, "<\\/style");
 }
 
-/** Keeps the image corner radius (px) in the slider's 0–100 range, so a
+/** Keeps the image corner radius (px) in the slider's range of 0 to 100, so a
  *  hand-edited data.json can't produce an invalid radius. */
 export function clampImageRadius(v: unknown): number {
   const n = typeof v === "number" && Number.isFinite(v) ? v : 0;
@@ -80,14 +80,14 @@ export function resolveImageUrl(app: App, imagePath: string): string {
  *  duplicated across the preview and export render paths. */
 export function bgImageCssProps(size: PDFExportSettings["backgroundImageSize"]): { size: string; repeat: string } {
   return {
-    size:   size === "fill" ? "100% 100%" : size === "tile" ? "auto" : size, // "cover" | "contain" pass through
+    size:   size === "fill" ? "100% 100%" : size === "tile" ? "auto" : size, // "cover", "contain"
     repeat: size === "tile" ? "repeat" : "no-repeat",
   };
 }
 
 // Code block syntax highlighting
 // Obsidian highlights fenced code with Prism `.token.<name>` spans, but the
-// theme CSS that colours them is stripped for export — colours are reapplied
+// theme CSS that colors them is stripped for export, so colors are reapplied
 // here independently via the same classes.
 
 type TokenGroup =
@@ -253,7 +253,8 @@ function buildCodeBlockCSS(s: PDFExportSettings): string {
 
 // Doc CSS builder
 
-/** Returns relative luminance (0–1) of a CSS hex color; non-hex values return 1 (treat as light). */
+/** Returns relative luminance (0 to 1) of a CSS hex color. Non-hex values return 1
+ *  (treated as light). */
 function hexLuminance(hex: string): number {
   const full = hex.replace(
     /^#([\da-f])([\da-f])([\da-f])$/i,
@@ -280,7 +281,8 @@ export function resolveCodeFont(s: PDFExportSettings): string {
     : s.codeFontFamily;
 }
 
-/** Canonical callout color keys mapped to their official Obsidian data-callout type names and aliases. */
+/** Canonical callout color keys mapped to their official Obsidian data-callout type names
+ *  and aliases. */
 const CALLOUT_TYPE_ALIASES: Record<(typeof CALLOUT_COLOR_KEYS)[number], readonly string[]> = {
   calloutNoteColor:     ["note"],
   calloutInfoColor:     ["info", "todo"],
@@ -295,7 +297,8 @@ const CALLOUT_TYPE_ALIASES: Record<(typeof CALLOUT_COLOR_KEYS)[number], readonly
   calloutQuoteColor:    ["quote", "cite"],
 };
 
-/** Normalises a 3- or 6-digit hex color to #rrggbb so 2-digit alpha suffixes can be appended safely. */
+/** Normalises a 3- or 6-digit hex color to #rrggbb so 2-digit alpha suffixes can be
+ *  appended safely. */
 function normalizeHex6(hex: string, fallback: string): string {
   const trimmed = (hex ?? "").trim();
   const expanded = trimmed.replace(/^#([\da-f])([\da-f])([\da-f])$/i, (_, r, g, b) => `#${r}${r}${g}${g}${b}${b}`);
@@ -469,7 +472,7 @@ export function buildDocCSS(s: PDFExportSettings, isRTL = false): string {
     font-size: 0.9em;
   }
   .md2pdf-doc td { padding: 5px 10px; border: 0.5px solid ${s.tableBorderColor}33; vertical-align: top; }
-  /* Markdown column alignment (:--:) arrives as an align attribute on th/td — a
+  /* Markdown column alignment (:--:) arrives as an align attribute on th/td, a
      presentational hint, which the th rule above outranks, so headers lost their
      alignment. start/end mirror the attribute in RTL, as Obsidian's own table CSS
      does, keeping header and body cells on the same edge in either direction. */
@@ -478,7 +481,7 @@ export function buildDocCSS(s: PDFExportSettings, isRTL = false): string {
   .md2pdf-doc th[align="right"], .md2pdf-doc td[align="right"] { text-align: end; }
   ${s.tableStriped ? `.md2pdf-doc tbody tr:nth-child(even) { background: ${s.tableHeaderBg}55; }` : ""}
 
-  /* Callouts — override theme styles with !important so preview and export are
+  /* Callouts. Override theme styles with !important so preview and export are
    * identical regardless of the active Obsidian theme. */
   .md2pdf-doc .callout {
     border-inline-start: 4px solid ${s.accentColor} !important;
@@ -544,7 +547,7 @@ export function buildDocCSS(s: PDFExportSettings, isRTL = false): string {
   }
   ${buildCalloutTypeCSS(s)}
 
-  /* Mermaid diagrams — centre the SVG and prevent it overflowing the content
+  /* Mermaid diagrams. Center the SVG and prevent it overflowing the content
    * column.  The <style> block inside the SVG is intentionally left untouched;
    * mermaid embeds its own theme CSS there. */
   .md2pdf-doc .mermaid {
@@ -651,21 +654,21 @@ function buildMD2PDFCSS(s: PDFExportSettings): string {
 
 // MathJax CSS extraction
 // MathJax's CHTML output renders formulas via per-glyph CSS rules it writes
-// incrementally at typeset time, rather than a static stylesheet — these
+// incrementally at typeset time, rather than a static stylesheet. These
 // helpers pull that generated CSS out so the preview shadow DOM and the
 // export print HTML can both include it.
 
 /** Collects MathJax's CSS for inclusion in shadow DOMs and the export HTML.
- *  Checked from three places — missing any one silently drops specific
+ *  Checked from three places, and missing any one silently drops specific
  *  glyphs, with no error, while everything else renders fine:
- *    1. `style[id^='MJX-']` elements' `.textContent` — static `@font-face`
+ *    1. `style[id^='MJX-']` elements' `.textContent`, with static `@font-face`
  *       rules plus whatever common characters were in the tag's original text.
- *    2. Those same elements' live `.sheet.cssRules` — MathJax's `adaptiveCSS`
+ *    2. Those same elements' live `.sheet.cssRules`. MathJax's `adaptiveCSS`
  *       mode adds per-glyph rules via `insertRule()`, which updates the live
  *       sheet but never touches `.textContent`. Reading it directly makes
  *       source 1 redundant whenever `.sheet` is accessible; textContent is
  *       kept only as a fallback for the rare case a sheet can't be reached.
- *    3. `document.adoptedStyleSheets` — Constructable Stylesheets have no
+ *    3. `document.adoptedStyleSheets`. Constructable Stylesheets have no
  *       corresponding `<style>` DOM node, so no amount of
  *       `querySelectorAll('style')` can see them regardless of which
  *       property is read. */
@@ -701,7 +704,7 @@ export function getMathJaxCSS(): string {
       .filter(Boolean)
       .join("\n");
   } catch (err) {
-    // adoptedStyleSheets unsupported in this Electron/Chromium build — degrade
+    // adoptedStyleSheets unsupported in this Electron/Chromium build, so degrade
     // to style-tag CSS only.
     console.warn("[md2pdf] adoptedStyleSheets read failed:", err);
   }
@@ -716,7 +719,7 @@ export function stripAtFontFaces(css: string): string {
   return css.replace(/@font-face\s*\{[^{}]*(?:\{[^{}]*\}[^{}]*)?\}/g, "");
 }
 
-// Matches url(...) references in CSS — used by getMathJaxCSSInlined to collect
+// Matches url(...) references in CSS, used by getMathJaxCSSInlined to collect
 // and replace font URLs with base64 data URIs. String.replace() and matchAll()
 // both reset lastIndex to 0 on each call, so this g-flagged constant is safe to share.
 const CSS_URL_RE = /url\(\s*["']?([^"')]+)["']?\s*\)/g;
@@ -783,7 +786,7 @@ export async function getMathJaxCSSInlined(): Promise<string> {
 
 /** Polls `getMathJaxCSS()`'s output size until it stops changing for two
  *  consecutive checks, confirming MathJax's `adaptiveCSS` has finished writing
- *  per-glyph rules for this render pass — DOM insertion of `mjx-container`
+ *  per-glyph rules for this render pass, since DOM insertion of `mjx-container`
  *  alone doesn't guarantee that. Bounded by MAX_WAIT_MS so an already-settled
  *  stylesheet doesn't stall the export; resolves in ~2 polls in that case. */
 export async function waitForMathJaxStylesheetStable(): Promise<void> {

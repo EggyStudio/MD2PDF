@@ -82,7 +82,7 @@ export function finishRenderMath(): never {
   throw new Error("finishRenderMath is not available in tests");
 }
 
-/** Network access has no place in a unit test — fail loudly if something reaches it. */
+/** Network access has no place in a unit test, so fail loudly if something reaches it. */
 export function requestUrl(): never {
   throw new Error("requestUrl is not available in tests");
 }

@@ -20,7 +20,7 @@ import { CoverFieldsModal } from "./cover-fields-modal";
 // Settings whose values are numbers but are edited via a curated dropdown of
 // friendly labels (e.g. "Tight (1.4)") rather than a free-form number field.
 // SettingDropdownControl always persists a string, so these keys need the
-// value coerced on the way in and out — everything else round-trips as-is.
+// value coerced on the way in and out. Everything else round-trips as-is.
 const NUMERIC_DROPDOWN_KEYS = new Set([
   "tocMinLevel", "tocMaxLevel", "headingNumberingStartLevel", "columns",
   "fontSize", "codeFontSize", "lineHeight", "paragraphSpacing", "headingScale",
@@ -96,7 +96,7 @@ export class PDFExportSettingTab extends PluginSettingTab {
       this.calloutToggleBtn?.setButtonText("Show colors");
     }
     void this.markDirty();
-    // Cheap re-evaluation of every `visible`/`disabled` predicate below — covers
+    // Cheap re-evaluation of every `visible`/`disabled` predicate below, which covers
     // frameEnabled, backgroundImageEnabled, fontFamily, and pageSize all toggling
     // dependent rows, regardless of which key just changed.
     this.refreshDomState();
@@ -211,7 +211,7 @@ export class PDFExportSettingTab extends PluginSettingTab {
           "__custom__":                              "Custom…",
         }),
         text("Custom font name", "customFontName", {
-          desc: "CSS font-family value — e.g. \"Inter, sans-serif\". The font must be installed on your system.",
+          desc: "CSS font-family value, for example \"Inter, sans-serif\". The font must be installed on your system.",
           placeholder: "e.g. Inter, sans-serif",
           visible: () => s.fontFamily === "__custom__",
         }),
@@ -345,7 +345,7 @@ export class PDFExportSettingTab extends PluginSettingTab {
         toggle("Show page numbers", "showPageNumbers"),
         dropdown("Page number position", "pageNumberPosition", { left: "Left", center: "Center", right: "Right" }),
         text("Page number format", "pageNumberFormat", {
-          desc: "Use {{current}}, {{total}}, and {{title}} as placeholders, e.g. \"Page {{current}} of {{total}}\", \"{{title}} — {{current}}/{{total}}\", or just \"{{current}}\".",
+          desc: "Use {{current}}, {{total}}, and {{title}} as placeholders, e.g. \"Page {{current}} of {{total}}\", \"{{title}}, {{current}}/{{total}}\", or \"{{current}}\" alone.",
           placeholder: "{{current}} / {{total}}",
         }),
         num("Page number start", "pageNumberStart", { min: 1, desc: "Number assigned to the first visible page number." }),
@@ -501,7 +501,7 @@ export class PDFExportSettingTab extends PluginSettingTab {
           "Embeds a bookmark tree into the exported PDF. Most PDF readers display it in a side panel for quick navigation."),
       ]),
 
-      // Not a setting — a way back into the release notes after the update
+      // Not a setting, but a way back into the release notes after the update
       // popup has been dismissed. Lives at the end of the tab because it is
       // about the plugin rather than about any one export.
       {

@@ -21,7 +21,7 @@ export interface ReleaseEntry {
   date: string;
   /**
    * One user-facing sentence per change. Empty for a release with nothing to
-   * report — an internal refactor still gets an entry, so a missing entry
+   * report. An internal refactor still gets an entry, so a missing entry
    * always means "the generator didn't run", never "nothing changed".
    */
   changes: string[];
@@ -36,7 +36,7 @@ export const CHANGELOG: ReleaseEntry[] = ENTRIES;
 
 /** Splits a version into its numeric parts. Anything unparseable counts as 0,
  *  so a corrupt stored version or an unexpected manifest can't throw during
- *  plugin startup — it just reads as older than everything. */
+ *  plugin startup. It reads as older than everything instead. */
 function versionParts(version: string): [number, number, number] {
   const [major = 0, minor = 0, patch = 0] = version.split(".");
   return [Number(major) || 0, Number(minor) || 0, Number(patch) || 0];
@@ -55,7 +55,7 @@ export function entryFor(version: string): ReleaseEntry | undefined {
   return CHANGELOG.find((entry) => entry.version === version);
 }
 
-/** True when the running version is newer than the one a user last saw —
+/** True when the running version is newer than the one a user last saw,
  *  including a first install, which has no stored version to compare against.
  *  False after a downgrade, so reinstalling an older build stays quiet. */
 export function isUnseen(lastSeen: string | undefined, current: string): boolean {

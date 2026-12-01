@@ -16,7 +16,7 @@ typed or pasted into the Panel with no note behind it.
 _Avoid_: current file, active file, markdown file
 
 **Export content**:
-The markdown that gets exported — whatever is in the Panel at the time. It may
+The markdown that gets exported, whatever is in the Panel at the time. It may
 differ from the Source note as saved on disk, and is never written back.
 _Avoid_: note, document
 
@@ -42,4 +42,4 @@ most recent from Settings.
 _Avoid_: update notes, what's new
 
 The data lives in `src/changelog.json` and the window is
-`ReleaseNotesModal` — implementation names, not domain language.
+`ReleaseNotesModal`, which are implementation names, not domain language.

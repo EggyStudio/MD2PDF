@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 
 // The cut logic in splitListElement takes `fits` as a parameter, so the choice of
-// where to split can be driven by a deterministic stand-in instead of real layout
-// — which happy-dom cannot produce (every getBoundingClientRect is zero, so a
+// where to split can come from a deterministic stand-in instead of real layout,
+// which happy-dom cannot produce (every getBoundingClientRect is zero, so a
 // measurement-based test would pass vacuously). The end-to-end check that a real
 // browser renders the result without clipping lives outside this suite.
 
@@ -57,7 +57,7 @@ if (!("rows" in tbodyProto)) {
   });
 }
 
-// happy-dom lays nothing out — every box reports 0x0 — so the table splitter
+// happy-dom lays nothing out (every box reports 0x0), so the table splitter
 // cannot read the column widths it pins before measuring a cell on its own. Give
 // the cells a width for the test environment; the production code is right to
 // insist on a laid-out table.
@@ -89,7 +89,7 @@ function fitsUnderWith(limit: number, used: number): (node: HTMLElement) => bool
   return (node) => used + (node.textContent ?? "").replace(/\s+/g, "").length <= limit;
 }
 
-/** Visible text, whitespace-stripped — the assertion form used throughout. */
+/** Visible text, whitespace-stripped, the assertion form used throughout. */
 function text(node: HTMLElement): string {
   return (node.textContent ?? "").replace(/\s+/g, "");
 }
@@ -140,7 +140,7 @@ describe("splitListElement", () => {
 
   // The regression: a list whose only top-level item owns every later bullet.
   // Tab-indented outlines always have this shape, and before the descent the list
-  // was atomic — it could neither fit nor be split, so it was placed whole and
+  // was atomic. It could neither fit nor be split, so it was placed whole and
   // clipped.
   it("descends into the single top-level item and cuts its nested list", () => {
     const list = el(
@@ -186,7 +186,7 @@ describe("splitListElement", () => {
 
   it("splits a leaf item's own text when it is taller than a page", () => {
     // No nested list to cut into, so the oversized thing is the item's text and
-    // that is what gets split — at a word boundary, not mid-word.
+    // the text is split, at a word boundary and not mid-word.
     const list = el("<ul><li>alpha beta gamma delta</li></ul>");
     const split = splitListElement(list, fitsUnder(10), true);
 
@@ -200,7 +200,7 @@ describe("splitListElement", () => {
     const split = splitListElement(list, fitsUnder(10), true)!;
 
     // Both halves are <li>s so indentation is kept, but the second reads as the
-    // same bullet running on — which is what a browser does when it fragments one.
+    // same bullet running on, as a browser shows one it fragments.
     expect(split[1].firstElementChild!.tagName).toBe("LI");
     expect((split[1].firstElementChild as HTMLElement).style.listStyle).toBe("none");
     expect((split[0].firstElementChild as HTMLElement).style.listStyle).toBe("");
@@ -226,7 +226,7 @@ describe("splitListElement", () => {
 
   it("reports no split when there is nothing left to break", () => {
     // A one-character item has no break point, and nothing fits a zero-height
-    // page — the genuinely atomic case, where the caller must place it whole.
+    // page. This is the genuinely atomic case, where the caller must place it whole.
     const list = el("<ul><li>A</li></ul>");
     expect(splitListElement(list, fitsUnder(0), true)).toBeNull();
   });
@@ -234,7 +234,7 @@ describe("splitListElement", () => {
   it("leaves an item unsplit when only its trailing content overflows", () => {
     // The nested list fits; the item does not, because of content *after* the
     // list. Cutting there is a boundary inside the item's own children rather than
-    // at an item boundary, which this splitter deliberately does not do — so it
+    // at an item boundary, which this splitter deliberately does not do, so it
     // reports no split instead of emitting a fragment in the wrong order.
     const list = el("<ul><li>AAAA<ul><li>BBBB</li><li>CCCC</li></ul>TAIL</li></ul>");
     expect(splitListElement(list, fitsUnder(12), true)).toBeNull();
@@ -265,9 +265,9 @@ describe("splitListElement", () => {
   });
 });
 
-describe("splitListElement — the room an item boundary leaves behind", () => {
+describe("splitListElement (the room an item boundary leaves behind)", () => {
   // An item boundary on its own leaves the rest of the page empty, and the item
-  // it stops at can be a whole nested subtree — hundreds of pixels. A browser
+  // it stops at can be a whole nested subtree, hundreds of pixels tall. A browser
   // carries that item over and cuts it where the page ends, which is what these
   // cover; without it, every page where a nested section ends has a hole in it.
   it("cuts into the item the boundary stopped at, filling the page", () => {
@@ -339,7 +339,7 @@ describe("splitListElement — the room an item boundary leaves behind", () => {
 
   it("falls back to its own boundary when the descent cannot place anything", () => {
     // The deepest level has nothing to cut, so it force-moves its first item
-    // forward — a fragment its own `fits` rejects. Placing it would put out a
+    // forward, a fragment its own `fits` rejects. Placing it would put out a
     // page taller than a page, which clips, so the cut is refused and the level
     // above uses the boundary it measured instead.
     const list = el("<ul><li>aa</li><li>bb<ul><li>cccc</li><li>dddd</li></ul></li><li>ee</li></ul>");
@@ -377,7 +377,7 @@ describe("splitTableElement", () => {
   });
 
   // The regression: a table whose height sits inside one row has no row boundary
-  // to cut at, so it was atomic — it could neither fit nor be split, and was
+  // to cut at, so it was atomic. It could neither fit nor be split, and was
   // placed whole and clipped. A browser continues such a row onto the next page.
   it("descends into a single oversized row and splits its cell", () => {
     const table = el(
@@ -452,7 +452,7 @@ describe("splitTableElement", () => {
   });
 });
 
-describe("splitTableElement — a row with more than one oversized cell", () => {
+describe("splitTableElement (a row with more than one oversized cell)", () => {
   // The regression this whole path exists for: a row is as tall as its TALLEST
   // cell, so with two oversized cells cutting one leaves the other bounding the
   // row. Before this, no split was possible at all and the row was clipped.

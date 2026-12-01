@@ -6,9 +6,9 @@
 //
 // Deliberately free of any import: the `obsidian` package ships types only
 // ("main": ""), so anything reaching for it cannot be exercised by a test.
-// Keep it that way — see save-path.test.ts.
+// Keep it that way (see save-path.test.ts).
 
-/** The parts of a vault note this needs — a structural subset of TFile. */
+/** The parts of a vault note this needs, a structural subset of TFile. */
 export interface SavePathSource {
   /** Vault-relative path, e.g. "Notes/Ideas/xyz.md". */
   path: string;
@@ -21,7 +21,7 @@ export interface SavePathSource {
  * usable name left.
  *
  * Obsidian strips only the last extension, so "Contract.pdf.md" has base name
- * "Contract.pdf" — appending another ".pdf" would yield "Contract.pdf.pdf".
+ * "Contract.pdf", and appending another ".pdf" would yield "Contract.pdf.pdf".
  * Strip it here, once, so the pre-filled and fallback names can't drift apart.
  */
 export function pdfFileName(basename: string | undefined): string | null {
@@ -33,7 +33,7 @@ export function pdfFileName(basename: string | undefined): string | null {
  * Absolute path the save dialog should open on: the note's own folder, with a
  * `.pdf` name derived from its base name.
  *
- * Returns null when there is nothing sensible to point at — no source note, a
+ * Returns null when there is nothing sensible to point at, such as no source note, a
  * vault with no local folder to resolve against, or a base name that reduces to
  * nothing. Callers should fall back to the bare file name in that case.
  */

@@ -11,6 +11,17 @@ MD2PDF is listed in Obsidian's community directory, under the id `md-pdf`.
 
 ## 2026-12-01
 
+The plugin was read through again after 1.0.5. A centered header or footer text no longer drops the
+page number beside it, since a bar now keeps its three slots whatever they hold. An export after an
+edit in the panel lays the pages out again instead of printing the layout from before the edit, and
+a render that a newer one has overtaken stops before it draws. A section with a figure across both
+columns is laid out at column width, so a table cut inside a row there takes the widths of its own
+column. A `///` or a `#` line inside fenced code is code and breaks no page, an indented fence
+included. Every notice the plugin shows speaks the interface language, a failed save or print says
+what failed instead of asking for the desktop app, and the export button frees itself on every way
+out. A test now holds the files to the style rules a machine can check, the width of a comment line
+and the marks the rules bar.
+
 Version 1.0.5 answers the directory's review. A picture's width goes through Obsidian's own helper
 rather than into the element's style, the interface language comes from Obsidian rather than the
 browser's storage, elements are built with Obsidian's helpers, the manifest points at the account

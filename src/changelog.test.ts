@@ -37,7 +37,7 @@ describe("compareVersions", () => {
 
   it("treats unparseable input as older than anything, without throwing", () => {
     // A hand-edited data.json or a version Obsidian didn't expect must not
-    // throw during onload — the plugin has to finish loading either way.
+    // throw during onload. The plugin has to finish loading either way.
     expect(compareVersions("4.6.0", "not-a-version")).toBeGreaterThan(0);
     expect(compareVersions("4.6.0", "")).toBeGreaterThan(0);
   });
@@ -113,9 +113,9 @@ describe("releaseHistory", () => {
     // Asserted as properties rather than against a spelled-out list of versions.
     // changelog.json is generated on every release, so pinning its contents
     // broke this test each time one shipped. A spelled-out list could not catch
-    // a string comparator either — every real version has a single-digit minor,
-    // so text and numeric order agree until 4.10.0 — which is what the synthetic
-    // case below is for. What is left to check on the real data is that the
+    // a string comparator either. Every real version has a single-digit minor,
+    // so text and numeric order agree until 4.10.0, and the synthetic case
+    // below covers that. What is left to check on the real data is that the
     // order is newest-first and that no entry is dropped.
     const sorted = releaseHistory([...CHANGELOG].reverse());
 
@@ -151,7 +151,7 @@ describe("releaseHistory", () => {
   });
 
   it("leaves the source array untouched", () => {
-    // A plain in-place .sort() would reorder the caller's array — and when
+    // A plain in-place .sort() would reorder the caller's array, and when
     // called with no argument, the module-level CHANGELOG itself.
     const source = [...CHANGELOG].reverse();
     const out = releaseHistory(source);

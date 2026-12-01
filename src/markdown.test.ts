@@ -7,7 +7,7 @@ import {
 } from "./markdown";
 
 // These fixtures are hand-written from Obsidian's reported output shape, not
-// captured from a live render — this repo cannot run Obsidian's MarkdownRenderer.
+// captured from a live render, since this repo cannot run Obsidian's MarkdownRenderer.
 // They encode what that renderer is documented to produce: a line beginning with
 // `%%` becomes a block boundary, the comment text is stripped, and the boundary
 // is left behind as an empty element. What is under test is therefore the
@@ -53,7 +53,7 @@ describe("removeEmptyBlocks", () => {
   });
 
   it("drops an empty list item, including a tight one with no inner paragraph", () => {
-    // A tight list item renders as <li></li> — no <p> for a p-only rule to find.
+    // A tight list item renders as <li></li>, with no <p> for a p-only rule to find.
     expect(clean("<ul><li>one</li><li></li><li>two</li></ul>"))
       .toBe("<ul><li>one</li><li>two</li></ul>");
   });
@@ -98,10 +98,10 @@ describe("removeEmptyBlocks", () => {
 
 // stripCommentLines runs before rendering, so its correctness is string-level.
 // The parity rule: N `%%` occurrences split a line into N+1 segments, and the
-// tail sits outside the comment only when N is even (odd segment count) — and
+// tail sits outside the comment only when N is even (odd segment count), and
 // must then be blank for the line to qualify as comment-only.
 describe("stripCommentLines", () => {
-  it("drops comment-only lines inside a paragraph — the #53 report", () => {
+  it("drops comment-only lines inside a paragraph (the #53 report)", () => {
     // Five comment lines between text lines, no blank lines anywhere: the case
     // removeEmptyBlocks missed, because each renders as an orphaned <br> inside
     // one paragraph rather than an empty <p>.
@@ -141,7 +141,7 @@ describe("stripCommentLines", () => {
   });
 
   it("honours fence length and marker character for closing", () => {
-    // A ``` run cannot close a ```` fence, and ~~~ cannot close ``` — so the
+    // A ``` run cannot close a ```` fence, and ~~~ cannot close ```, so the
     // middle lines stay inside the fence and must survive.
     expect(stripCommentLines("````\n%%a%%\n```\n%%b%%\n````")).toBe("````\n%%a%%\n```\n%%b%%\n````");
     expect(stripCommentLines("```\n%%a%%\n~~~\n%%b%%\n```")).toBe("```\n%%a%%\n~~~\n%%b%%\n```");

@@ -3,8 +3,8 @@
 // drawPreview() and exportPDF() intentionally live in the same file: they
 // build the *same* page structure (background → header banner → header text
 // → content → footer banner → footer text → frame) from the same
-// LayoutCache, just into two different targets, a live shadow-DOM preview
-// vs. an HTML string handed to Electron's print pipeline. Keeping them
+// LayoutCache into two different targets, a live shadow-DOM preview and an
+// HTML string handed to Electron's print pipeline. Keeping them
 // together means a layout change only needs to be made once, in one place.
 
 import {
@@ -42,7 +42,7 @@ import { LayoutStamp, layoutIsCurrent } from "./layout-stamp";
 import { SLOT_CLASS, barInnerHTML, barSlots, slotRules } from "./header-footer";
 
 // Electron type shims
-// Minimal shims, just enough for the PDF export path below.
+// Minimal shims, enough for the PDF export path below.
 
 interface ElectronBrowserWindow {
   loadURL(url: string): void;

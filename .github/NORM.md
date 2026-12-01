@@ -225,7 +225,7 @@ clears a folder it did not make. By review.
 | N 4.8 | by review |
 | N 4.9 | by review |
 | N 4.10 | by review |
-| N 4.11 | to check, a test of the plugin's own |
+| N 4.11 | kept, src/style.test.ts |
 | N 4.12 | by review |
 | N 6.1 | kept |
 | N 6.2 | kept |

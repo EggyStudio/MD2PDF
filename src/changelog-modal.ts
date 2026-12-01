@@ -3,7 +3,7 @@
 // One render, two callers: the popup after an update passes just the entry for
 // the version that was installed, and the Settings button passes the full
 // capped history. The modal renders whatever it's handed and makes no decision
-// about which entries those are — that lives in changelog.ts.
+// about which entries those are. That lives in changelog.ts.
 
 import { App, Modal } from "obsidian";
 import type MarkdownPDFPlugin from "./main";
@@ -45,7 +45,7 @@ export class ReleaseNotesModal extends Modal {
 
       if (entry.changes.length === 0) {
         // A release can be an internal refactor with nothing to report. Say so
-        // rather than leaving an empty heading — the entry's existence is the
+        // rather than leaving an empty heading. The entry's existence is the
         // signal that the release was considered, not that it changed anything.
         block.createDiv({ cls: "md2pdf-notes-empty", text: "No user-facing changes." });
         continue;

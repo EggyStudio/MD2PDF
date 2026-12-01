@@ -1428,7 +1428,7 @@ export async function injectPDFOutline(pdfBuffer: Uint8Array, entries: OutlineEn
     dest.push(PDFNumber.of(0));
 
     const itemDict = PDFDict.withContext(ctx);
-    itemDict.set(PDFName.of("Title"),  PDFHexString.fromText(entries[i].title)); // UTF-16 → full Unicode
+    itemDict.set(PDFName.of("Title"),  PDFHexString.fromText(entries[i].title)); // UTF-16, any char
     itemDict.set(PDFName.of("Parent"), parentIdx[i] >= 0 ? itemRefs[parentIdx[i]] : outlineRef);
     itemDict.set(PDFName.of("Dest"),   dest);
     if (prevSib[i]    >= 0) itemDict.set(PDFName.of("Prev"),  itemRefs[prevSib[i]]);

@@ -54,7 +54,7 @@ describe("resolveSaveLocation", () => {
 
   it("puts a vault-root note in the vault root", () => {
     // path.lastIndexOf("/") is -1 here, so the folder must not be sliced out
-    // of "xyz.md" — that would yield "xyz.m".
+    // of "xyz.md", which would yield "xyz.m".
     expect(resolveSaveLocation({ path: "xyz.md", basename: "xyz" }, POSIX)).toBe(
       "/home/me/Vault/xyz.pdf",
     );
@@ -80,7 +80,7 @@ describe("resolveSaveLocation", () => {
 
   it("joins with a backslash on Windows vaults", () => {
     // The separator comes from the base path, so a Windows vault has to stay
-    // all-backslash — a mixed result here would mean the code guesses rather
+    // all-backslash. A mixed result here would mean the code guesses rather
     // than derives.
     expect(
       resolveSaveLocation(
@@ -92,7 +92,7 @@ describe("resolveSaveLocation", () => {
 
   it("tolerates a base path that already ends in a separator", () => {
     // getFullPath normalises its own output today, so this is insurance rather
-    // than an observed case — but a doubled separator would produce a path the
+    // than an observed case, but a doubled separator would produce a path the
     // dialog can't open.
     const trailing = (folder: string) =>
       folder === "" ? "/home/me/Vault/" : `/home/me/Vault/${folder}/`;

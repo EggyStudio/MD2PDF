@@ -2,7 +2,7 @@
 //
 // This is the plugin's data model: the shape of a saved settings object, the
 // seven built-in style presets, and the values a fresh install starts with.
-// Pure data + types — no Obsidian imports, no rendering logic. Anything that
+// Pure data and types, with no Obsidian imports and no rendering logic. Anything that
 // *turns* these settings into CSS lives in css-builder.ts; anything that
 // *edits* them lives in settings-tab.ts.
 
@@ -108,7 +108,7 @@ export interface PDFExportSettings extends DocStyle {
   /** Left/right gap in px between the banner image and the page edges. */
   footerImageMargin: number;
 
-  // Page background (color OR image — mutually exclusive)
+  // Page background (a color or an image, never both)
   /** When true, backgroundImagePath is used instead of the pageBackground color. */
   backgroundImageEnabled: boolean;
   backgroundImagePath: string;
@@ -116,9 +116,9 @@ export interface PDFExportSettings extends DocStyle {
   backgroundImageSize: "cover" | "contain" | "fill" | "tile";
   /** "full-page": behind header+content+footer. "content-only": text zone only. */
   backgroundImageScope: "full-page" | "content-only";
-  /** 0–1 opacity for the background image layer. */
+  /** Opacity from 0 to 1 for the background image layer. */
   backgroundImageOpacity: number;
-  /** When true, headings H1–H6 are embedded as a bookmark tree in the exported PDF. */
+  /** When true, headings H1 to H6 are embedded as a bookmark tree in the exported PDF. */
   includeOutline: boolean;
 
   // Save location

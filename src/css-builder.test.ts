@@ -15,7 +15,7 @@ function textAlignFor(css: string, selector: string): string | undefined {
 }
 
 // Markdown column alignment (|:--:|) reaches the DOM as an align attribute on
-// th/td, and the presentational hint it maps to loses to any author rule — so the
+// th/td, and the presentational hint it maps to loses to any author rule, so the
 // base th rule's text-align: start flattened every header to the start edge while
 // body cells kept the note's alignment. These rules have to out-specify it, which
 // they do by matching the attribute.
