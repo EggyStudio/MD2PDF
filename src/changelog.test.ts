@@ -142,7 +142,12 @@ describe("releaseHistory", () => {
   });
 
   it("honours an explicit limit", () => {
-    expect(releaseHistory(CHANGELOG, 2)).toHaveLength(2);
+    const releases = [
+      { version: "1.1.0", date: "2026-12-02", changes: [] },
+      { version: "1.0.1", date: "2026-12-01", changes: [] },
+      { version: "1.0.0", date: "2026-11-30", changes: [] },
+    ];
+    expect(releaseHistory(releases, 2)).toHaveLength(2);
   });
 
   it("leaves the source array untouched", () => {
