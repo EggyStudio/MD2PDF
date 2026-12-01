@@ -9,6 +9,9 @@ on:
     paths: ['**', '!.github/**.md', '!AGENTS.md', '!.github/assets/**']
   pull_request:
     paths: ['**', '!.github/**.md', '!AGENTS.md', '!.github/assets/**']
+  # By hand as well, for a push whose paths the filter above cannot read, such
+  # as the first one into an empty repository.
+  workflow_dispatch:
 
 permissions:
   contents: read
