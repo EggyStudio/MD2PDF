@@ -7,6 +7,10 @@ under its first name.
 
 ## 2026-12-01
 
+Version 1.0.1 carries the id `md-to-pdf`. Obsidian's manifest rules allow a plugin's id only
+lowercase letters and hyphens, which the digit in the one before it broke, and the directory turned
+the submission away for it. The name stays MD2PDF, where a digit is allowed.
+
 Version 1.0.0, the first release under this name, carrying everything below.
 
 ## 2026-12-01

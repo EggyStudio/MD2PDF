@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.0.1",
+    "date": "2026-12-01",
+    "changes": [
+      "The plugin's id is md-to-pdf, which Obsidian's rules allow where the one before it carried a digit."
+    ]
+  },
+  {
     "version": "1.0.0",
     "date": "2026-12-01",
     "changes": [
