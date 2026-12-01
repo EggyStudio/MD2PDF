@@ -6,8 +6,10 @@
 // measurement-based test would pass vacuously). The end-to-end check that a real
 // browser renders the result without clipping lives outside this suite.
 
-import { describe, expect, it } from "vitest";
-import { buildPageLayouts, PageGeometry, splitListElement, splitTableElement } from "./paginator";
+import { describe, expect, it, vi } from "vitest";
+import {
+  buildPageLayouts, PageGeometry, paginateEl, paginateElBanded, splitListElement, splitTableElement,
+} from "./paginator";
 import { DEFAULT_SETTINGS } from "./settings";
 
 // Obsidian extends Document with its element helpers; happy-dom has the plain
@@ -581,3 +583,48 @@ describe("buildPageLayouts page geometry", () => {
   });
 });
 
+describe("the measuring sandbox", () => {
+  // The sandbox builds its boxes through Obsidian's createDiv global and its
+  // stylesheet through activeWindow, which the app provides.
+  const g = globalThis as unknown as { createDiv: () => HTMLElement; activeWindow: Window };
+  g.createDiv = () => document.createElement("div");
+  g.activeWindow = window;
+  // Obsidian's element helper for clearing a box, which happy-dom lacks.
+  const proto = HTMLElement.prototype as unknown as { empty?: (this: HTMLElement) => void };
+  proto.empty ??= function () { this.replaceChildren(); };
+
+  /** The width the section copy was laid out at, read off the sandbox host. */
+  const layoutWidth = (paginate: () => void): string => {
+    const append = vi.spyOn(document.body, "appendChild");
+    try {
+      paginate();
+      return (append.mock.calls[0][0] as HTMLElement).style.width;
+    } finally {
+      append.mockRestore();
+    }
+  };
+  const section = () => {
+    const root = document.createElement("div");
+    root.innerHTML = "<p>text</p><table><tbody><tr><td>a</td><td>b</td></tr></tbody></table>";
+    return root;
+  };
+
+  it("lays a section out at the width its text is set in", () => {
+    expect(layoutWidth(() => paginateEl(section(), 200, 800, ""))).toBe("200px");
+  });
+
+  // A section with a full-width figure was laid out at the full measure, so a
+  // table cut inside a row in it took the column widths of a table twice as wide
+  // as the column it stands in, and the cut fell short of where the page ended.
+  it("lays a section with bands out at column width, not at the full measure", () => {
+    const width = layoutWidth(() => paginateElBanded(section(), 200, 420, 800, "", {
+      columns: 2, isBand: () => false,
+    }));
+    expect(width).toBe("200px");
+  });
+
+  it("leaves nothing behind in the document", () => {
+    paginateEl(section(), 200, 800, "");
+    expect(document.body.children).toHaveLength(0);
+  });
+});

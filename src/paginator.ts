@@ -919,40 +919,59 @@ export function paginateEl(
   docCSS: string,
   opts: PaginateOptions = {},
 ): PaginationResult {
-  // Hidden shadow-root sandbox: scoped CSS prevents host-document pollution.
-  const sandboxHost = createDiv();
-  sandboxHost.setCssStyles({
+  return withSandbox(sourceEl, contentWidthPx, [contentWidthPx], docCSS, opts.lang, (inner, [measureEl]) =>
+    paginateChildren(inner, (nodes) => measureNodesHeight(nodes, measureEl), contentHeightPx, opts));
+}
+
+/**
+ * Runs `run` against a copy of a section laid out in a hidden shadow-root
+ * sandbox, whose scoped CSS keeps the host document clean. The copy is laid out
+ * at `layoutWidthPx`, which is the width its text is cut at, since the table
+ * splitter reads the real column widths from it. Each width in
+ * `measureWidthsPx` gets an empty box to measure candidates in.
+ *
+ * Exported for direct testing, so the width the copy is laid out at can be read.
+ */
+export function withSandbox<T>(
+  sourceEl: HTMLElement,
+  layoutWidthPx: number,
+  measureWidthsPx: number[],
+  docCSS: string,
+  lang: string | undefined,
+  run: (inner: HTMLElement, measureEls: HTMLElement[]) => T,
+): T {
+  const host = createDiv();
+  host.setCssStyles({
     position: "fixed", top: "0", left: "-99999px",
-    width: `${contentWidthPx}px`,
+    width: `${layoutWidthPx}px`,
     visibility: "hidden", pointerEvents: "none", zIndex: "-1",
   });
-  if (opts.lang) sandboxHost.setAttribute("lang", opts.lang);
+  if (lang) host.setAttribute("lang", lang);
 
-  const sandboxShadow = sandboxHost.attachShadow({ mode: "open" });
-
-  const sandboxSheet = new (activeWindow as unknown as typeof window).CSSStyleSheet();
-  sandboxSheet.replaceSync(docCSS);
-  sandboxShadow.adoptedStyleSheets = [sandboxSheet];
+  const shadow = host.attachShadow({ mode: "open" });
+  const sheet = new (activeWindow as unknown as typeof window).CSSStyleSheet();
+  sheet.replaceSync(docCSS);
+  shadow.adoptedStyleSheets = [sheet];
 
   const inner = createDiv();
   inner.className = "md2pdf-doc";
-  for (const child of Array.from(sourceEl.children)) {
-    inner.appendChild(child.cloneNode(true));
-  }
-  sandboxShadow.appendChild(inner);
+  for (const child of Array.from(sourceEl.children)) inner.appendChild(child.cloneNode(true));
+  shadow.appendChild(inner);
 
-  // Measurement div: same width, always empty before each measurement.
-  const measureEl = createDiv();
-  measureEl.className = "md2pdf-doc";
-  measureEl.setCssStyles({ position: "absolute", top: "0", left: "0", width: `${contentWidthPx}px`, visibility: "hidden" });
-  sandboxShadow.appendChild(measureEl);
+  // Measuring boxes, each emptied before every measurement.
+  const measureEls = measureWidthsPx.map((width) => {
+    const el = createDiv();
+    el.className = "md2pdf-doc";
+    el.setCssStyles({ position: "absolute", top: "0", left: "0", width: `${width}px`, visibility: "hidden" });
+    shadow.appendChild(el);
+    return el;
+  });
 
-  activeDocument.body.appendChild(sandboxHost);
-
+  activeDocument.body.appendChild(host);
   try {
-    return paginateChildren(inner, (nodes) => measureNodesHeight(nodes, measureEl), contentHeightPx, opts);
+    return run(inner, measureEls);
   } finally {
-    activeDocument.body.removeChild(sandboxHost);
+    activeDocument.body.removeChild(host);
   }
 }
 
@@ -1184,7 +1203,8 @@ export function buildBandedPages(
 }
 
 /** {@link paginateBanded} against the real layout: measures in a hidden
- *  sandbox, once at column width and once at the full measure. */
+ *  sandbox, once at column width and once at the full measure. The section is
+ *  laid out at column width, where its text is cut, and a band is never cut. */
 export function paginateElBanded(
   sourceEl: HTMLElement,
   columnWidthPx: number,
@@ -1193,44 +1213,13 @@ export function paginateElBanded(
   docCSS: string,
   opts: Omit<BandedOptions, "contentHeightPx">,
 ): BandedResult {
-  const sandboxHost = createDiv();
-  sandboxHost.setCssStyles({
-    position: "fixed", top: "0", left: "-99999px",
-    width: `${contentWidthPx}px`,
-    visibility: "hidden", pointerEvents: "none", zIndex: "-1",
-  });
-  if (opts.lang) sandboxHost.setAttribute("lang", opts.lang);
-  const sandboxShadow = sandboxHost.attachShadow({ mode: "open" });
-  const sandboxSheet = new (activeWindow as unknown as typeof window).CSSStyleSheet();
-  sandboxSheet.replaceSync(docCSS);
-  sandboxShadow.adoptedStyleSheets = [sandboxSheet];
-
-  const inner = createDiv();
-  inner.className = "md2pdf-doc";
-  for (const child of Array.from(sourceEl.children)) inner.appendChild(child.cloneNode(true));
-  sandboxShadow.appendChild(inner);
-
-  const measureAt = (width: number): HTMLElement => {
-    const el = createDiv();
-    el.className = "md2pdf-doc";
-    el.setCssStyles({ position: "absolute", top: "0", left: "0", width: `${width}px`, visibility: "hidden" });
-    sandboxShadow.appendChild(el);
-    return el;
-  };
-  const colEl = measureAt(columnWidthPx);
-  const fullEl = measureAt(contentWidthPx);
-
-  activeDocument.body.appendChild(sandboxHost);
-  try {
-    return paginateBanded(
+  return withSandbox(sourceEl, columnWidthPx, [columnWidthPx, contentWidthPx], docCSS, opts.lang,
+    (inner, [colEl, fullEl]) => paginateBanded(
       inner,
       (nodes) => measureNodesHeight(nodes, colEl),
       (nodes) => measureNodesHeight(nodes, fullEl),
       { ...opts, contentHeightPx },
-    );
-  } finally {
-    activeDocument.body.removeChild(sandboxHost);
-  }
+    ));
 }
 
 // Page layout builder
